@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && request.auth.token.email == 'adelnabilabdullah@gmail.com';
+    }
+
+    function isSubAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'sub_admin';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isSubAdmin();
+    }
+
+    // Platform Global Settings (Commissions & COD Limit)
+    match /platform_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Users Profiles & Wallets
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId
+        && (request.resource.data.role == 'user' || isSuperAdmin());
+      allow update: if isAdmin() || (
+        isSignedIn() && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.walletBalance <= resource.data.walletBalance
+      );
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+    }
+
+    // National ID KYC Verification Requests
+    match /kyc_requests/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow delete: if isAdmin();
+    }
+
+    // Partner Applications (Stores, Pharmacies, Clinics, Shelters)
+    match /partner_applications/{appId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    // Public Catalogs: Pets, Products, Clinics, Shelters, SOS
+    match /pets/{docId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
+    match /products/{docId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.sellerUid == request.auth.uid);
+    }
+
+    match /clinics/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /shelters/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /sos_reports/{docId} {
+      allow read: if true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    // Adoption QR Contracts (Publicly verifiable by QR code)
+    match /contracts/{docId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants);
+      allow delete: if isAdmin();
+    }
+
+    // Escrow Orders & Clinic Bookings
+    match /orders/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants);
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants);
+      allow delete: if isAdmin();
+    }
+
+    // In-Kind Shelter Donations
+    match /donations/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    // Digital Health Passports
+    match /health_records/{docId} {
+      allow read, write: if isAdmin() || (isSignedIn() && (resource == null || resource.data.ownerUid == request.auth.uid));
+    }
+  }
+}

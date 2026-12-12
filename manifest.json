@@ -1,0 +1,16 @@
+{
+  "name": "رفيق | Rafeeq - Global Pet Adoption & Care",
+  "short_name": "رفيق Rafeeq",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0D9488",
+  "description": "منصة التبني الموثق بعقود QR، المتاجر البيطرية، العيادات 24/7، وإنقاذ الطوارئ SOS.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/616/616408.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
