@@ -1,421 +1,138 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>رفيق | Rafeeq — المنصة العالمية للتبني والإنقاذ والرعاية البيطرية</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0F172A">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رفيق | Rafeeq - منصة التبني الموثق ورعاية الحيوانات الأليفة</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-
   <!-- Top Header -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-logo">🐾</div>
-        <div class="brand-title">
-          <h1>رفيق | Rafeeq</h1>
-          <span id="brandSubtitle">التبني الموثّق • الرعاية • الإنقاذ</span>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-box" onclick="RafeeqCore.navigateTo({tab:'adoption', subView:null, labelAr:'التبني', labelEn:'Adoption'})">
+        <img src="./assets/logo.svg" alt="Rafeeq Logo" />
+        <div>
+          <div class="brand-title" data-i18n="appName">رفيق | Rafeeq</div>
+          <span class="brand-sub" data-i18n="appTagline">رعاية وتبني الحيوانات الأليفة</span>
         </div>
-      </a>
+      </div>
 
-      <div class="topbar-actions">
-        <select id="currencySwitcher" class="pill-select" aria-label="Currency">
-          <option value="EGP">EGP (ج.م)</option>
-          <option value="SAR">SAR (ر.س)</option>
-          <option value="AED">AED (د.إ)</option>
-          <option value="USD">USD ($)</option>
-          <option value="EUR">EUR (€)</option>
-        </select>
-
-        <button id="langToggleBtn" class="btn-ghost">EN</button>
-        <button class="btn btn-amber btn-sm" onclick="openModal('aiModal')">🤖 مساعد رفيق</button>
-
-        <!-- Direct Admin Link (Unlocked automatically for adelnabilabdullah@gmail.com) -->
-        <a href="admin.html" id="adminQuickLink" class="btn btn-danger btn-sm" style="display:none">🛡️ لوحة الإدارة</a>
-
-        <div id="authGuestBox" style="display:flex;gap:6px">
-          <button class="btn btn-teal btn-sm" onclick="openModal('authModal')">دخول / تسجيل</button>
-        </div>
-
-        <div id="authUserBox" style="display:none;align-items:center;gap:6px">
-          <span id="headerUserName" style="font-size:0.82rem;font-weight:700"></span>
-          <span id="headerKycBadge" class="badge badge-amber" style="cursor:pointer" onclick="openModal('kycModal')">غير موثّق</span>
-          <button class="btn-ghost" onclick="logoutUser()">خروج</button>
-        </div>
+      <div class="header-actions">
+        <button class="pill-btn" onclick="openChangeGovModal()">📍 <span id="headerGovLabel">القاهرة</span></button>
+        <button class="pill-btn gold" onclick="RafeeqCore.navigateTo({tab:'account', subView:'wallet', labelAr:'المحفظة', labelEn:'Wallet'})">
+          💳 <span id="headerWalletLabel">0 ج.م</span>
+        </button>
+        <button class="pill-btn" onclick="toggleLanguage()" data-i18n="langBtn">English</button>
+        <button class="pill-btn emerald" onclick="RafeeqCore.navigateTo({tab:'admin', subView:null, labelAr:'لوحة الإدارة', labelEn:'Admin Panel'})">
+          🛡️ <span data-i18n="adminPanel">لوحة الإدارة</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Live SOS Geo Banner -->
-  <div class="sos-banner">
-    <div class="sos-banner-inner">
-      <span>🚨 <strong>رادار الطوارئ SOS:</strong> يوجد <strong id="sosActiveCount">0</strong> بلاغ إنقاذ نشط بالقرب منك.</span>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-sm" style="background:#fff;color:#991B1B" onclick="switchTab('sos')">عرض البلاغات</button>
-        <button class="btn btn-amber btn-sm" onclick="openModal('sosModal')">+ إبلاغ طارئ</button>
-      </div>
+  <!-- Persistent Back Navigation Bar -->
+  <div id="backNavBar" class="back-nav-bar">
+    <div class="back-nav-inner">
+      <button class="btn-back" onclick="RafeeqCore.goBack()">
+        <span>↩</span> <span data-i18n="back">رجوع</span>
+      </button>
+      <span id="currentPathLabel" style="font-size:0.82rem;font-weight:700;color:var(--muted);"></span>
     </div>
   </div>
 
-  <!-- Navigation Tabs -->
-  <nav class="desktop-nav">
-    <div class="desktop-nav-inner">
-      <button class="nav-tab active" data-tab="adoption" onclick="switchTab('adoption')">🐾 التبني وعقود QR</button>
-      <button class="nav-tab" data-tab="market" onclick="switchTab('market')">🛍️ المتاجر والصيدليات</button>
-      <button class="nav-tab" data-tab="clinics" onclick="switchTab('clinics')">🏥 العيادات 24/7</button>
-      <button class="nav-tab" data-tab="shelters" onclick="switchTab('shelters')">🏠 الشيلدرات والتبرع العيني</button>
-      <button class="nav-tab" data-tab="sos" onclick="switchTab('sos')">🚨 طوارئ SOS</button>
-      <button class="nav-tab" data-tab="health" onclick="switchTab('health')">🩺 السجل الصحي</button>
-      <button class="nav-tab" data-tab="wallet" onclick="switchTab('wallet')">💳 محفظتي وعقودي</button>
-      <button class="nav-tab" id="navAdminTab" data-tab="admin" style="display:none;color:#DC2626" onclick="switchTab('admin')">🛡️ الإدارة</button>
-    </div>
-  </nav>
-
-  <!-- Main Container -->
   <main class="container">
-    <section class="hero-card">
-      <div>
-        <div class="hero-badges">
-          <span class="badge badge-teal">✓ توثيق بالرقم القومي</span>
-          <span class="badge badge-amber">✓ عقود إلكترونية بـ QR</span>
-          <span class="badge badge-danger">✓ ضمان مالي بكود OTP</span>
-        </div>
-        <h2 id="heroHeadline" style="font-size:1.5rem;margin-bottom:8px">بيئة آمنة وموثوقة لتبني ورعاية الحيوانات الأليفة</h2>
-        <p id="heroSubtext" style="color:#CBD5E1;font-size:0.92rem;margin-bottom:14px">
-          اربط بين المتبنين، العيادات البيطرية 24 ساعة، المتاجر، والشيلدرات الرسمية بعقود إلزامية وحماية مالية كاملة.
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-teal" onclick="openModal('kycModal')">🪪 توثيق الحساب بالرقم القومي</button>
-          <button class="btn btn-amber" onclick="openModal('partnerModal')">🏪 سجل كمتجر / عيادة / شيلدر</button>
-        </div>
+    <!-- Interactive Role Switcher for Instant Review -->
+    <div class="role-bar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong data-i18n="demoRoleSwitch">تبديل الحساب التجريبي للمراجعة:</strong>
+        <div id="demoRolePills" class="role-pills"></div>
       </div>
-      <div style="background:rgba(255,255,255,0.08);padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,0.15)">
-        <h4 style="color:#5EEAD4;margin-bottom:8px">كيف يحميك نظام رفيق؟</h4>
-        <ul style="font-size:0.85rem;padding-inline-start:18px;color:#E2E8F0">
-          <li>لا يتم إتمام التبني إلا بعقد QR موثق بالهوية وكود تسليم OTP.</li>
-          <li>أموال المشتريات والكشوفات محمية حتى تأكيد الاستلام بكود OTP.</li>
-          <li>تبرعات الشيلدرات عينية 100% ومثبتة بالاستلام.</li>
-        </ul>
+      <button class="btn btn-outline btn-sm" onclick="RafeeqCore.resetDemo()">🔄 Reset</button>
+    </div>
+
+    <!-- Quick Actions Bar (5 Cards) -->
+    <section class="quick-actions">
+      <div class="qa-card" onclick="openCreatePetQrModal()">
+        <div class="qa-icon" style="background:var(--primary-light);">🏷️</div>
+        <div class="qa-title" data-i18n="quickQrTitle">كارت QR لحيواني</div>
+        <div class="qa-sub" data-i18n="quickQrSub">مجاني الآن</div>
+      </div>
+      <div class="qa-card" onclick="openSosModal()">
+        <div class="qa-icon" style="background:var(--danger-light);">🚨</div>
+        <div class="qa-title" data-i18n="quickSosTitle">بلاغ طوارئ</div>
+        <div class="qa-sub" style="color:var(--danger);" data-i18n="quickSosSub">عنوان + GPS</div>
+      </div>
+      <div class="qa-card" onclick="RafeeqCore.navigateTo({tab:'clinics', subView:null, labelAr:'العيادات', labelEn:'Clinics'})">
+        <div class="qa-icon" style="background:var(--info-light);">🏥</div>
+        <div class="qa-title" data-i18n="quickClinicTitle">احجز عيادة</div>
+        <div class="qa-sub" style="color:var(--info);" data-i18n="quickClinicSub">أقرب عيادة لك</div>
+      </div>
+      <div class="qa-card" onclick="RafeeqCore.navigateTo({tab:'account', subView:'contracts', labelAr:'عقودي (15 يوم)', labelEn:'Contracts (15d)'})">
+        <div class="qa-icon" style="background:var(--gold-light);">📜</div>
+        <div class="qa-title" data-i18n="quickContractTitle">عقودي (15 يوم)</div>
+        <div class="qa-sub" style="color:var(--gold);" data-i18n="quickContractSub">التبني والمتابعة</div>
+      </div>
+      <div class="qa-card" onclick="openChatRoom('support_' + RafeeqCore.getCurrentUser().id, 'دعم الإدارة والشكاوى', 'support')">
+        <div class="qa-icon" style="background:#E2E8F0;">🎧</div>
+        <div class="qa-title" data-i18n="quickSupportTitle">دعم الإدارة</div>
+        <div class="qa-sub" style="color:var(--navy);" data-i18n="quickSupportSub">شكاوى ومساعدة</div>
       </div>
     </section>
 
-    <div id="mainContent"></div>
+    <!-- Dynamic View Outlet -->
+    <section id="mainContent"></section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Global Modal -->
+  <div id="globalModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size:1.05rem;"></h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Bottom Navigation Bar -->
   <nav class="bottom-nav">
-    <button class="active" data-tab="adoption" onclick="switchTab('adoption')"><span>🐾</span>التبني</button>
-    <button data-tab="market" onclick="switchTab('market')"><span>🛍️</span>المتاجر</button>
-    <button data-tab="clinics" onclick="switchTab('clinics')"><span>🏥</span>العيادات</button>
-    <button data-tab="sos" onclick="switchTab('sos')"><span>🚨</span>SOS</button>
-    <button data-tab="wallet" onclick="switchTab('wallet')"><span>💳</span>حسابي</button>
+    <div class="nav-item active" data-tab="adoption" onclick="RafeeqCore.navigateTo({tab:'adoption', subView:null, labelAr:'التبني', labelEn:'Adoption'})">
+      <span class="ico">🐾</span>
+      <span data-i18n="navAdoption">التبني</span>
+    </div>
+    <div class="nav-item" data-tab="shop" onclick="RafeeqCore.navigateTo({tab:'shop', subView:null, labelAr:'المتجر والصيدلية', labelEn:'Shop & Pharmacy'})">
+      <span class="ico">🛍️</span>
+      <span data-i18n="navShop">المتجر والصيدلية</span>
+    </div>
+    <div class="nav-item" data-tab="clinics" onclick="RafeeqCore.navigateTo({tab:'clinics', subView:null, labelAr:'العيادات', labelEn:'Clinics'})">
+      <span class="ico">🏥</span>
+      <span data-i18n="navClinics">العيادات</span>
+    </div>
+    <div class="nav-item" data-tab="shelters" onclick="RafeeqCore.navigateTo({tab:'shelters', subView:null, labelAr:'الشيلترات', labelEn:'Shelters'})">
+      <span class="ico">🏠</span>
+      <span data-i18n="navShelters">الشيلترات</span>
+    </div>
+    <div class="nav-item" data-tab="account" onclick="RafeeqCore.navigateTo({tab:'account', subView:null, labelAr:'حسابي', labelEn:'My Account'})">
+      <span class="ico">👤</span>
+      <span data-i18n="navAccount">حسابي</span>
+    </div>
   </nav>
 
-  <!-- Footer & Legal Compliance Links -->
-  <footer class="footer">
-    <div class="footer-inner">
-      <div>
-        <strong>رفيق | Rafeeq Global Pet Ecosystem</strong>
-        <p style="font-size:0.82rem;margin-top:4px">جميع الحقوق محفوظة © 2026 — إدارة المنصة: adelnabilabdullah@gmail.com</p>
-      </div>
-      <div class="footer-links">
-        <button onclick="openLegalModal('terms')">الشروط والأحكام</button>
-        <button onclick="openLegalModal('refund')">سياسة الاسترداد والضمان OTP</button>
-        <button onclick="openLegalModal('privacy')">سياسة الخصوصية</button>
-        <button onclick="openLegalModal('delete')">حذف الحساب والبيانات</button>
-        <a href="admin.html" style="color:#FBBF24;font-size:0.85rem">بوابة الإدارة</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Toast -->
-  <div id="toast" class="toast"></div>
-
-  <!-- MODALS -->
-  <!-- 1. Auth Modal -->
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>تسجيل الدخول أو إنشاء حساب جديد</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('authModal')">✕</button>
-      </div>
-      <button class="btn btn-navy" style="width:100%;margin-bottom:12px" onclick="loginWithGoogle()">G المتابعة باستخدام حساب Google</button>
-      <hr style="margin-bottom:12px;border:none;border-top:1px solid #E2E8F0">
-      <form onsubmit="loginOrRegisterEmail(event)">
-        <div class="form-group">
-          <label>نوع العملية</label>
-          <select id="authMode" onchange="document.getElementById('regNameWrap').style.display=this.value==='register'?'block':'none'">
-            <option value="login">تسجيل الدخول بالبريد الإلكتروني</option>
-            <option value="register">إنشاء حساب جديد</option>
-          </select>
-        </div>
-        <div class="form-group" id="regNameWrap" style="display:none">
-          <label>الاسم الكامل</label>
-          <input class="input" type="text" id="authFullName" placeholder="الاسم كما في البطاقة">
-        </div>
-        <div class="form-group">
-          <label>البريد الإلكتروني</label>
-          <input class="input" type="email" id="authEmail" required placeholder="name@example.com">
-        </div>
-        <div class="form-group">
-          <label>كلمة المرور</label>
-          <input class="input" type="password" id="authPassword" required placeholder="******">
-        </div>
-        <button type="submit" class="btn btn-teal" style="width:100%">متابعة</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 2. KYC Verification Modal -->
-  <div id="kycModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>🪪 توثيق الحساب بالرقم القومي</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('kycModal')">✕</button>
-      </div>
-      <form onsubmit="submitKycRequest(event)">
-        <div class="form-group"><label>الاسم الرباعي مطابقاً للبطاقة</label><input class="input" id="kycLegalName" required></div>
-        <div class="form-group"><label>الرقم القومي (14 رقم)</label><input class="input" id="kycNationalId" maxlength="14" required></div>
-        <div class="form-group"><label>رقم الهاتف المحمول</label><input class="input" id="kycPhone" required></div>
-        <div class="form-group"><label>المحافظة / المدينة</label><input class="input" id="kycCity" required></div>
-        <div class="form-group"><label>صورة وجه البطاقة (تُضغط تلقائياً)</label><input class="input" type="file" id="kycFrontImg" accept="image/*" required></div>
-        <div class="form-group"><label>صورة ظهر البطاقة</label><input class="input" type="file" id="kycBackImg" accept="image/*" required></div>
-        <button type="submit" class="btn btn-teal" style="width:100%">إرسال للمراجعة والاعتماد</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 3. Add Pet Modal -->
-  <div id="addPetModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>🐾 إضافة حيوان للتبني الموثّق</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('addPetModal')">✕</button>
-      </div>
-      <form onsubmit="submitNewPet(event)">
-        <div class="form-group"><label>اسم الحيوان ونوعه</label><input class="input" id="petName" required placeholder="مثال: سيمبا - قط شيرازي"></div>
-        <div class="form-group">
-          <label>الفصيلة</label>
-          <select id="petSpecies">
-            <option value="cat">قطط</option>
-            <option value="dog">كلاب</option>
-            <option value="bird">طيور وأخرى</option>
-          </select>
-        </div>
-        <div class="form-group"><label>العمر</label><input class="input" id="petAge" required placeholder="مثال: 6 شهور"></div>
-        <div class="form-group"><label>المنطقة / المدينة</label><input class="input" id="petCity" required></div>
-        <div class="form-group"><label><input type="checkbox" id="petVaccinated" checked> حاصل على التطعيمات</label></div>
-        <div class="form-group"><label>شروط وملاحظات الرعاية</label><textarea id="petNotes" rows="3"></textarea></div>
-        <div class="form-group"><label>صورة واضحة للحيوان</label><input class="input" type="file" id="petImageFile" accept="image/*" required></div>
-        <button type="submit" class="btn btn-teal" style="width:100%">نشر الإعلان الآن</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 4. QR Electronic Contract Modal -->
-  <div id="contractModal" class="modal-backdrop">
-    <div class="modal" style="max-width:660px">
-      <div class="modal-header no-print">
-        <h3>📜 عقد التبني الإلكتروني الموثق بـ QR</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('contractModal')">✕</button>
-      </div>
-      <div id="contractPreviewArea"></div>
-    </div>
-  </div>
-
-  <!-- 5. Partner Registration Modal -->
-  <div id="partnerModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>🏪 انضمام شريك معتمد (متجر / صيدلية / عيادة / شيلدر)</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('partnerModal')">✕</button>
-      </div>
-      <form onsubmit="submitPartnerApplication(event)">
-        <div class="form-group">
-          <label>نوع النشاط</label>
-          <select id="partnerType">
-            <option value="store">متجر مستلزمات حيوانات أليفة (عمولة 4%)</option>
-            <option value="pharmacy">صيدلية بيطرية (عمولة 4%)</option>
-            <option value="clinic">عيادة / مستشفى بيطري 24/7 (عمولة 10%)</option>
-            <option value="shelter">شيلدر رسمي للإنقاذ (تبرع عيني 0%)</option>
-          </select>
-        </div>
-        <div class="form-group"><label>اسم النشاط التجاري / العيادة / الشيلدر</label><input class="input" id="partnerName" required></div>
-        <div class="form-group"><label>رقم السجل / ترخيص المزاولة / الإشهار</label><input class="input" id="partnerLicense" required></div>
-        <div class="form-group"><label>رقم هاتف التواصل</label><input class="input" id="partnerPhone" required></div>
-        <div class="form-group"><label>العنوان التفصيلي</label><input class="input" id="partnerAddress" required></div>
-        <div class="form-group"><label>صورة مستند الترخيص أو المكان</label><input class="input" type="file" id="partnerDocImg" accept="image/*" required></div>
-        <button type="submit" class="btn btn-teal" style="width:100%">إرسال طلب الاعتماد</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 5B. Add Product / Medicine Modal -->
-  <div id="addProductModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>📦 إضافة منتج أو دواء بيطري</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('addProductModal')">✕</button>
-      </div>
-      <form onsubmit="submitNewProduct(event)">
-        <div class="form-group"><label>اسم المنتج أو الدواء</label><input class="input" id="prodTitle" required></div>
-        <div class="form-group">
-          <label>التصنيف</label>
-          <select id="prodCategory">
-            <option value="store">مستلزمات وأغذية حيوانات</option>
-            <option value="pharmacy">دواء / مستحضر بيطري</option>
-          </select>
-        </div>
-        <div class="form-group"><label>السعر بالجنيه المصري (EGP)</label><input class="input" type="number" id="prodPrice" required></div>
-        <div class="form-group"><label>صورة المنتج</label><input class="input" type="file" id="prodImgFile" accept="image/*"></div>
-        <button type="submit" class="btn btn-teal" style="width:100%">نشر المنتج</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 6. Cart & Checkout Modal -->
-  <div id="cartModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>🛒 سلة المشتريات وحماية OTP</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('cartModal')">✕</button>
-      </div>
-      <div id="cartItemsArea"></div>
-    </div>
-  </div>
-
-  <!-- 7. SOS Modal -->
-  <div id="sosModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 style="color:var(--danger)">🚨 إطلاق بلاغ طوارئ SOS</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('sosModal')">✕</button>
-      </div>
-      <form onsubmit="submitSosReport(event)">
-        <div class="form-group"><label>عنوان الحالة الطارئة</label><input class="input" id="sosTitle" required placeholder="مثال: كلب مصاب يحتاج تدخل بيطري عاجل"></div>
-        <div class="form-group"><label>العنوان أو أقرب معلم</label><input class="input" id="sosLocation" required></div>
-        <div class="form-group"><label>تفاصيل الحالة</label><textarea id="sosDetails" rows="3" required></textarea></div>
-        <div class="form-group"><label>صورة الحالة (اختياري)</label><input class="input" type="file" id="sosImg" accept="image/*"></div>
-        <button type="submit" class="btn btn-danger" style="width:100%">نشر نداء الاستغاثة فوراً</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 8. Health Passport Modal -->
-  <div id="healthModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>🩺 إنشاء سجل صحي رقمي ورمز QR للطوق</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('healthModal')">✕</button>
-      </div>
-      <form onsubmit="submitHealthRecord(event)">
-        <div class="form-group"><label>اسم الحيوان الأليف</label><input class="input" id="hrPetName" required></div>
-        <div class="form-group"><label>آخر تطعيم حصل عليه</label><input class="input" id="hrLastVaccine" required placeholder="مثال: تطعيم ثماني + سعار"></div>
-        <div class="form-group"><label>موعد التطعيم القادم</label><input class="input" type="date" id="hrNextDue" required></div>
-        <div class="form-group"><label>رقم هاتف المالك (يظهر عند مسح طوق QR)</label><input class="input" id="hrPhone" required></div>
-        <div class="form-group"><label>ملاحظات طبية / حساسية</label><textarea id="hrNotes" rows="2"></textarea></div>
-        <button type="submit" class="btn btn-teal" style="width:100%">حفظ السجل وإصدار رمز QR</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 9. AI Support Modal -->
-  <div id="aiModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>🤖 مساعد رفيق الذكي (الدعم والإرشاد البيطري)</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('aiModal')">✕</button>
-      </div>
-      <div id="aiChatLog" style="max-height:260px;overflow-y:auto;padding:8px;border:1px solid #E2E8F0;border-radius:10px;margin-bottom:10px">
-        <div style="background:#F1F5F9;padding:10px;border-radius:10px;font-size:0.86rem">
-          🤖 أهلاً بك في منصة رفيق! اسألني عن عقود التبني، الإسعافات الأولية للحيوانات، أو نظام الضمان المالي OTP.
-        </div>
-      </div>
-      <form onsubmit="askRafeeqAI(event)" style="display:flex;gap:8px">
-        <input class="input" id="aiQuestionInput" placeholder="اكتب سؤالك هنا...">
-        <button type="submit" class="btn btn-teal">إرسال</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 10. Legal Policies Modal -->
-  <div id="legalModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="legalModalTitle">السياسات القانونية</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('legalModal')">✕</button>
-      </div>
-      <div id="legalModalBody" style="font-size:0.9rem;line-height:1.8"></div>
-    </div>
-  </div>
-
-  <!-- Main Bootstrapper -->
-  <script type="module">
-    import { state, initCore, openModal } from "./app-core.js";
-    import { subscribeAllModules, renderActiveTab, switchTab, checkQrContractVerification } from "./modules-services.js";
-    import { initAdminListeners } from "./admin-panel.js";
-
-    initCore(() => {
-      subscribeAllModules();
-      checkQrContractVerification();
-      initAdminListeners(() => {
-        if (state.activeTab === "admin") renderActiveTab();
-      });
-      if (window.location.hash === "#admin" || new URLSearchParams(window.location.search).get("admin") === "1") {
-        switchTab("admin");
-      }
-    });
-
-    // Currency & Language Switchers
-    document.getElementById("currencySwitcher").value = state.currency;
-    document.getElementById("currencySwitcher").addEventListener("change", (e) => {
-      state.currency = e.target.value;
-      localStorage.setItem("rafeeq_currency", state.currency);
-      renderActiveTab();
-    });
-
-    document.getElementById("langToggleBtn").addEventListener("click", () => {
-      state.lang = state.lang === "ar" ? "en" : "ar";
-      localStorage.setItem("rafeeq_lang", state.lang);
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
-      document.getElementById("langToggleBtn").textContent = state.lang === "ar" ? "EN" : "عربي";
-      document.getElementById("brandSubtitle").textContent = state.lang === "ar"
-        ? "التبني الموثّق • الرعاية • الإنقاذ"
-        : "Verified Adoption • Care • Rescue";
-      document.getElementById("heroHeadline").textContent = state.lang === "ar"
-        ? "بيئة آمنة وموثوقة لتبني ورعاية الحيوانات الأليفة"
-        : "Safe & Verified Ecosystem for Pet Adoption & Care";
-      renderActiveTab();
-    });
-
-    window.openLegalModal = (type) => {
-      const titleEl = document.getElementById("legalModalTitle");
-      const bodyEl = document.getElementById("legalModalBody");
-      if (type === "terms") {
-        titleEl.textContent = "الشروط والأحكام — منصة رفيق";
-        bodyEl.innerHTML = "<p>تلتزم جميع الأطراف (المتبنون، المتاجر، الصيدليات، العيادات، والشيلدرات) بقوانين الرفق بالحيوان وحظر الاتجار غير المشروع. العقود الإلكترونية الموقعة عبر المنصة ملزمة للطرفين.</p>";
-      } else if (type === "refund") {
-        titleEl.textContent = "سياسة الاسترداد والضمان المالي (Escrow & OTP)";
-        bodyEl.innerHTML = "<p>تُحتجز مدفوعات المتاجر والعيادات في نظام الضمان المالي ولا تُحول للبائع إلا بعد قيام المشتري بتسليم كود التأكيد السري (OTP) عند الاستلام الفعلي المطابق للمواصفات.</p>";
-      } else if (type === "privacy") {
-        titleEl.textContent = "سياسة الخصوصية وحماية البيانات";
-        bodyEl.innerHTML = "<p>تُستخدم بيانات الرقم القومي حصرياً لأغراض توثيق عقود التبني وحماية الحيوانات الأليفة ومنع الاحتيال، ولا يتم مشاركتها مع أي طرف تسويقي خارجي.</p>";
-      } else if (type === "delete") {
-        titleEl.textContent = "حذف الحساب والبيانات نهائياً";
-        bodyEl.innerHTML = `<p>يحق لك حذف حسابك وجميع بياناتك الشخصية المسجلة على منصة رفيق في أي وقت بضغطة واحدة:</p><br><button class="btn btn-danger" onclick="handleDeleteAccount()">تأكيد حذف حسابي نهائياً</button>`;
-      }
-      openModal("legalModal");
-    };
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-  </script>
+  <!-- Ordered Scripts (Compatible with both file:// and HTTP/HTTPS hosting) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/i18n.js"></script>
+  <script src="./js/qr-generator.js"></script>
+  <script src="./js/auth-geo.js"></script>
+  <script src="./js/wallet-escrow.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>

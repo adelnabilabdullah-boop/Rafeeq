@@ -1,22 +1,26 @@
-const CACHE_NAME = "rafeeq-v2";
+const CACHE_NAME = 'rafeeq-v4-cache';
 const ASSETS = [
-  "./",
-  "./index.html",
-  "./admin.html",
-  "./style.css",
-  "./firebase-config.js",
-  "./app-core.js",
-  "./modules-services.js",
-  "./admin-panel.js",
-  "./manifest.json"
+  './',
+  './index.html',
+  './pet-id.html',
+  './contract-print.html',
+  './css/style.css',
+  './js/config.js',
+  './js/i18n.js',
+  './js/qr-generator.js',
+  './js/auth-geo.js',
+  './js/wallet-escrow.js',
+  './js/app.js',
+  './assets/logo.svg',
+  './manifest.json'
 ];
 
-self.addEventListener("install", (e) => {
+self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
 });
 
-self.addEventListener("fetch", (e) => {
+self.addEventListener('fetch', (e) => {
   e.respondWith(
-    fetch(e.request).catch(() => caches.match(e.request))
+    caches.match(e.request).then((res) => res || fetch(e.request))
   );
 });

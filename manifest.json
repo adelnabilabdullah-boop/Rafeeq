@@ -1,16 +1,19 @@
 {
-  "name": "رفيق | Rafeeq - Global Pet Adoption & Care",
-  "short_name": "رفيق Rafeeq",
+  "name": "رفيق | Rafeeq - رعاية وتبني الحيوانات الأليفة",
+  "short_name": "رفيق | Rafeeq",
+  "description": "منصة التبني الموثق، الميدالية الذكية QR، المتاجر والصيدليات البيطرية، وحجز العيادات في مصر",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0F172A",
-  "theme_color": "#0D9488",
-  "description": "منصة التبني الموثق بعقود QR، المتاجر البيطرية، العيادات 24/7، وإنقاذ الطوارئ SOS.",
+  "theme_color": "#059669",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/616/616408.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "./assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
