@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Rounded Square -->
+  <rect x="12" y="12" width="216" height="216" rx="48" fill="#0F172A"/>
+  <!-- QR Corner Brackets -->
+  <path d="M44 74 V44 H74" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M166 44 H196 V74" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 166 V196 H74" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M166 196 H196 V166" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Protective Heart/Shield -->
+  <path d="M120 56 C148 56 172 72 172 102 C172 142 120 182 120 182 C120 182 68 142 68 102 C68 72 92 56 120 56 Z" fill="url(#shieldGrad)" stroke="#10B981" stroke-width="4"/>
+  <!-- Stylized Paw Print -->
+  <ellipse cx="120" cy="130" rx="18" ry="15" fill="#FFFFFF"/>
+  <circle cx="96" cy="108" r="8" fill="#FFFFFF"/>
+  <circle cx="112" cy="96" r="8" fill="#FFFFFF"/>
+  <circle cx="128" cy="96" r="8" fill="#FFFFFF"/>
+  <circle cx="144" cy="108" r="8" fill="#FFFFFF"/>
+  <!-- Gold Tag Accent -->
+  <circle cx="120" cy="130" r="5" fill="#F59E0B"/>
+</svg>
