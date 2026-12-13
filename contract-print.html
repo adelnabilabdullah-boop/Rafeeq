@@ -3,178 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عقد تبني ورعاية حيوان أليف - منصة رفيق | Rafeeq</title>
+  <title>عقد إلكتروني موثق | منصة رفيق</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
-    body { background: #E2E8F0; color: #000; padding: 16px; }
-    .toolbar { max-width: 210mm; margin: 0 auto 12px; display: flex; justify-content: space-between; gap: 8px; }
-    .btn { padding: 8px 16px; border: 1px solid #0F172A; background: #0F172A; color: #fff; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; text-decoration: none; }
-    .btn.light { background: #fff; color: #0F172A; }
-    .a4-sheet {
-      width: 210mm;
-      min-height: 285mm;
-      margin: 0 auto;
+    @page { size: A4; margin: 14mm; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      color: #000;
       background: #fff;
-      padding: 14mm 16mm;
-      border: 1.5px solid #000;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      margin: 0;
+      padding: 18px;
+      line-height: 1.55;
+      font-size: 13.5px;
     }
-    .doc-header {
+    .doc-box {
+      max-width: 780px;
+      margin: 0 auto;
+      border: 1.5px solid #000;
+      padding: 20px 24px;
+    }
+    .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 2px solid #000;
       padding-bottom: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .doc-title { text-align: center; }
-    .doc-title h1 { font-size: 19px; font-weight: 900; }
-    .doc-title p { font-size: 12px; color: #333; margin-top: 2px; }
-    table.info-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12.5px; }
-    table.info-table th, table.info-table td { border: 1px solid #000; padding: 6px 8px; text-align: start; }
-    table.info-table th { background: #F1F5F9; font-weight: 800; width: 22%; }
-    .clauses { font-size: 12.5px; line-height: 1.65; }
-    .clauses p { margin-bottom: 8px; text-align: justify; }
-    .clauses strong { font-weight: 800; }
-    .signatures {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px;
-      margin-top: 16px;
-      padding-top: 10px;
-      border-top: 1.5px solid #000;
+    .header-row h1 { font-size: 19px; margin: 0; }
+    .serial-box {
+      border: 1px solid #000;
+      padding: 6px 10px;
+      font-weight: bold;
       font-size: 12px;
       text-align: center;
     }
-    .sig-box { border: 1px dashed #666; padding: 10px 6px; min-height: 78px; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .toolbar { display: none !important; }
-      .a4-sheet { box-shadow: none; border: 1.5px solid #000; width: 100%; min-height: auto; padding: 10mm 12mm; }
+    h2 {
+      font-size: 15px;
+      margin: 12px 0 6px;
+      border-bottom: 1px solid #444;
+      padding-bottom: 3px;
     }
+    .parties-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .party-card {
+      border: 1px solid #333;
+      padding: 8px 10px;
+    }
+    ul.clauses {
+      margin: 6px 0 12px;
+      padding-right: 18px;
+    }
+    ul.clauses li { margin-bottom: 5px; }
+    .disclaimer {
+      border: 1px solid #000;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-top: 10px;
+      background: #f9f9f9;
+    }
+    /* Clean open signature space without any bottom bar or line clutter */
+    .signatures-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 26px;
+      padding-bottom: 45px;
+    }
+    .sig-col {
+      text-align: center;
+      font-weight: bold;
+    }
+    .no-print {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .no-print button {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    @media print { .no-print { display: none; } }
   </style>
 </head>
 <body>
-  <div class="toolbar">
-    <a href="./index.html" class="btn light" id="backLink">← رجوع للمنصة</a>
-    <div style="display:flex;gap:8px;">
-      <button class="btn light" onclick="toggleContractLang()">EN / عربي</button>
-      <button class="btn" onclick="window.print()" id="printBtn">🖨️ طباعة العقد (A4)</button>
+  <div class="no-print">
+    <button onclick="window.print()">🖨️ طباعة العقد (A4) للتوقيع اليدوي</button>
+  </div>
+  <div class="doc-box" id="contract-container">
+    <div class="header-row">
+      <div>
+        <h1 id="c-title">عقد اتفاق قانوني موثق عبر منصة رفيق</h1>
+        <div id="c-date">التاريخ: —</div>
+      </div>
+      <div class="serial-box">
+        <div>رقم العقد / QR التحقق</div>
+        <div id="c-serial">RFQ-000000</div>
+      </div>
+    </div>
+
+    <div class="parties-grid">
+      <div class="party-card">
+        <strong>بيانات الطرف الأول (المُسلِّم / المالك):</strong>
+        <div id="c-party-a">—</div>
+      </div>
+      <div class="party-card">
+        <strong>بيانات الطرف الثاني (المُتبنّي / المستضيف):</strong>
+        <div id="c-party-b">—</div>
+      </div>
+    </div>
+
+    <h2>بيانات الحيوان والمقابل المالي</h2>
+    <div id="c-pet-details">—</div>
+
+    <h2>البنود والشروط القانونية الملزمة</h2>
+    <ul class="clauses" id="c-clauses"></ul>
+
+    <div class="disclaimer">
+      <strong>إقرار إخلاء مسؤولية المنصة:</strong> يقر الطرفان بأن منصة «رفيق» هي وسيلة ربط وتوثيق إلكتروني فقط، وليست طرفاً في هذا العقد ولا تتحمل أي مسؤولية قانونية أو جنائية أو مالية عن أي إخلال أو نزاع ينشأ بين الطرفين؛ ويحتفظ كل طرف بنسخته الموقعة يدوياً لاتخاذ كافة الإجراءات القانونية والقضائية أمام الجهات المختصة مباشرة.
+    </div>
+
+    <div class="signatures-area">
+      <div class="sig-col">توقيع الطرف الأول وبصمته</div>
+      <div class="sig-col">توقيع الطرف الثاني وبصمته</div>
     </div>
   </div>
 
-  <div class="a4-sheet" id="contractSheet"></div>
-
-  <script src="./js/config.js"></script>
-  <script src="./js/i18n.js"></script>
-  <script src="./js/qr-generator.js"></script>
-  <script src="./js/auth-geo.js"></script>
   <script>
-    function toggleContractLang() {
-      const next = window.getLang() === "ar" ? "en" : "ar";
-      localStorage.setItem("rafeeq_lang", next);
-      renderContractSheet();
-    }
-
-    function renderContractSheet() {
-      const lang = window.getLang();
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
-      document.getElementById("backLink").textContent = lang === "en" ? "← Back to Platform" : "← رجوع للمنصة";
-      document.getElementById("printBtn").textContent = lang === "en" ? "🖨️ Print A4 Contract" : "🖨️ طباعة العقد (A4)";
-
-      window.RafeeqCore.init();
-      const params = new URLSearchParams(window.location.search);
-      const cntId = params.get("id") || "CNT-2026-88";
-      const cnt = window.RafeeqCore.state.contracts.find(c => c.id === cntId) || window.RafeeqCore.state.contracts[0];
-      const qrSvg = window.RafeeqQR.renderSVG("RAFEEQ-CONTRACT:" + cnt.id, 68);
-      const today = new Date().toLocaleDateString(lang === "en" ? "en-GB" : "ar-EG");
-
-      if (lang === "en") {
-        document.getElementById("contractSheet").innerHTML = `
-          <div>
-            <div class="doc-header">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <img src="./assets/logo.svg" style="width:44px;height:44px;" />
-                <div><strong>Rafeeq | رفيق</strong><br/><span style="font-size:11px;">Verified Pet Adoption Platform</span></div>
-              </div>
-              <div class="doc-title">
-                <h1>PET ADOPTION & CARE AGREEMENT</h1>
-                <p>Contract Ref: <strong>${cnt.id}</strong> | Date: ${today}</p>
-              </div>
-              <div>${qrSvg}</div>
-            </div>
-
-            <table class="info-table">
-              <tr><th>First Party (Handover)</th><td>${cnt.giverName}</td><th>National ID</th><td>${cnt.giverNationalId}</td></tr>
-              <tr><th>Phone / Address</th><td colspan="3">${cnt.giverPhone} — ${cnt.giverAddress}</td></tr>
-              <tr><th>Second Party (Adopter)</th><td>${cnt.adopterName}</td><th>National ID</th><td>${cnt.adopterNationalId}</td></tr>
-              <tr><th>Phone / Address</th><td colspan="3">${cnt.adopterPhone} — ${cnt.adopterAddress}</td></tr>
-              <tr><th>Adopted Pet</th><td>${cnt.petName} (${cnt.petSpecies})</td><th>Smart QR ID</th><td>${cnt.petId}</td></tr>
-            </table>
-
-            <div class="clauses">
-              <p><strong>1. Free Adoption & Ban on Sale/Transfer:</strong> This adoption is strictly free of charge for humane care only. The Second Party is strictly prohibited from selling, trading, commercial breeding, or transferring the pet to any third party.</p>
-              <p><strong>2. Safe Housing & Veterinary Care:</strong> The Second Party commits to securing all balconies and windows with protective netting to prevent falls, keeping the pet indoors/safe, and providing proper nutrition and timely vaccinations.</p>
-              <p><strong>3. Mandatory 15-Day Follow-Up:</strong> The Second Party legally commits to uploading recent photos/videos of the pet on Rafeeq platform every <strong>15 days</strong> to verify its health and wellbeing.</p>
-              <p><strong>4. Strict Ban on Street Abandonment:</strong> Abandoning the pet on the street is strictly prohibited. If unable to continue care for any compelling reason, the Second Party must notify the First Party and Rafeeq immediately to return the pet.</p>
-              <p><strong>5. Legal Liability & Immediate Reclaim:</strong> The Second Party bears full civil and criminal liability under the Egyptian Penal Code and Agriculture Law for any abuse or gross negligence. Both the First Party and Rafeeq hold the unconditional right to immediately reclaim the pet upon breach of any clause.</p>
-              <p><strong>6. Activation:</strong> This contract is executed in two copies; a signed photo and handover photo must be uploaded to Rafeeq for official approval.</p>
-            </div>
-          </div>
-
-          <div class="signatures">
-            <div class="sig-box"><strong>First Party Signature</strong><br/><br/>___________________</div>
-            <div class="sig-box"><strong>Second Party Signature</strong><br/><br/>___________________</div>
-            <div class="sig-box"><strong>Rafeeq Platform Verification</strong><br/>Status: ${cnt.status.toUpperCase()}</div>
-          </div>
-        `;
-      } else {
-        document.getElementById("contractSheet").innerHTML = `
-          <div>
-            <div class="doc-header">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <img src="./assets/logo.svg" style="width:44px;height:44px;" />
-                <div><strong>منصة رفيق | Rafeeq</strong><br/><span style="font-size:11px;">للتبني الموثق ورعاية الحيوانات الأليفة</span></div>
-              </div>
-              <div class="doc-title">
-                <h1>عقد تبني ورعاية حيوان أليف (ملزم قانوناً)</h1>
-                <p>رقم العقد المرجعي: <strong>${cnt.id}</strong> | التاريخ: ${today}</p>
-              </div>
-              <div>${qrSvg}</div>
-            </div>
-
-            <table class="info-table">
-              <tr><th>الطرف الأول (المُسلِّم)</th><td>${cnt.giverName}</td><th>الرقم القومي</th><td>${cnt.giverNationalId}</td></tr>
-              <tr><th>الهاتف والعنوان</th><td colspan="3">${cnt.giverPhone} — ${cnt.giverAddress}</td></tr>
-              <tr><th>الطرف الثاني (المُتبنّي)</th><td>${cnt.adopterName}</td><th>الرقم القومي</th><td>${cnt.adopterNationalId}</td></tr>
-              <tr><th>الهاتف والعنوان</th><td colspan="3">${cnt.adopterPhone} — ${cnt.adopterAddress}</td></tr>
-              <tr><th>بيانات الحيوان</th><td>${cnt.petName} (${cnt.petSpecies})</td><th>كود الهوية QR</th><td>${cnt.petId}</td></tr>
-            </table>
-
-            <div class="clauses">
-              <p><strong>البند الأول (مجانية التبني وحظر البيع والتنازل):</strong> تم هذا التبني مجاناً بالكامل بغرض الرعاية والرحمة فقط، ويُحظر على الطرف الثاني بيع الحيوان أو الاتجار به أو استغلاله في التزاوج التجاري أو التنازل عنه لأي طرف ثالث تحت أي مسمى.</p>
-              <p><strong>البند الثاني (تأمين المسكن والرعاية البيطرية):</strong> يلتزم الطرف الثاني بتأمين كافة الشرفات (البلكونات) والنوافذ بسلك/شبك حماية يمنع سقوط الحيوان، وإيوائه داخل المنزل، وتوفير التغذية السليمة والتطعيمات البيطرية الدورية في مواعيدها.</p>
-              <p><strong>البند الثالث (المتابعة الدورية الإلزامية كل 15 يوماً):</strong> يلتزم الطرف الثاني برفع صور أو فيديو حديث للحيوان عبر منصة «رفيق» كل <strong>15 يوماً</strong> بانتظام للاطمئنان على حالته الصحية والنفسية.</p>
-              <p><strong>البند الرابع (حظر التسريب للشارع وإعادة التسليم):</strong> يُحظر تماماً ترك الحيوان أو تسريبه في الشارع. وفي حال تعذر الاستمرار في رعايته لأي سبب قهري، يلتزم الطرف الثاني بإخطار الطرف الأول والمنصة فوراً لإعادة تسليمه.</p>
-              <p><strong>البند الخامس (المسؤولية القانونية وحق الاسترداد الفوري):</strong> يتحمل الطرف الثاني المسؤولية المدنية والجنائية الكاملة عن أي إيذاء أو إهمال جسيم يتعرض له الحيوان وفقاً لأحكام قانون العقوبات وقانون الزراعة المصري، ويحق للطرف الأول والمنصة استرداد الحيوان فوراً دون قيد أو شرط عند الإخلال بأي بند.</p>
-              <p><strong>البند السادس (اعتماد العقد):</strong> حُرر هذا العقد من نسختين، ويُشترط تصويره بعد التوقيع ورفعه مع صورة تسليم الحيوان على المنصة لاعتماد نقل الملكية.</p>
-            </div>
-          </div>
-
-          <div class="signatures">
-            <div class="sig-box"><strong>توقيع الطرف الأول (المُسلِّم)</strong><br/><br/>___________________</div>
-            <div class="sig-box"><strong>توقيع الطرف الثاني (المُتبنّي)</strong><br/><br/>___________________</div>
-            <div class="sig-box"><strong>اعتماد إدارة منصة رفيق</strong><br/>الحالة: ${cnt.status === "active" ? "معتمد ومُفعّل ✅" : "بانتظار رفع التوقيع"}</div>
-          </div>
-        `;
-      }
-    }
-
-    renderContractSheet();
+    (function() {
+      const raw = localStorage.getItem('rafeeq_active_print_contract');
+      if (!raw) return;
+      const c = JSON.parse(raw);
+      document.getElementById('c-title').textContent = c.title;
+      document.getElementById('c-date').textContent = 'تاريخ التحرير: ' + c.date;
+      document.getElementById('c-serial').textContent = c.serial;
+      document.getElementById('c-party-a').innerHTML = `الاسم: ${c.partyAName}<br>الرقم القومي: ${c.partyANid}<br>الهاتف: ${c.partyAPhone}<br>العنوان: ${c.partyAAddress}`;
+      document.getElementById('c-party-b').innerHTML = `الاسم: ${c.partyBName}<br>الرقم القومي: ${c.partyBNid}<br>الهاتف: ${c.partyBPhone}<br>العنوان: ${c.partyBAddress}`;
+      document.getElementById('c-pet-details').innerHTML = c.petSummary;
+      const ul = document.getElementById('c-clauses');
+      c.clauses.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+    })();
   </script>
 </body>
 </html>

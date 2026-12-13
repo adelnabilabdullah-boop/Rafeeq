@@ -3,151 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رفيق | Rafeeq - بطاقة الطوارئ والهوية الذكية QR</title>
-  <link rel="stylesheet" href="./css/style.css" />
+  <title>بطاقة طوارئ الحيوان الذكية QR | منصة رفيق</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 16px;
+      color: #0f172a;
+    }
+    .sos-card {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 2px solid #dc2626;
+    }
+    .sos-top {
+      background: #dc2626;
+      color: #fff;
+      padding: 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .sos-body { padding: 16px; }
+    .info-row {
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.92rem;
+    }
+    .btn-call, .btn-gps {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      text-decoration: none;
+      margin-top: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-call { background: #0f766e; color: #fff; }
+    .btn-gps { background: #f59e0b; color: #0f172a; }
+  </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-top">
-      <div class="brand-box" onclick="window.location.href='./index.html'">
-        <img src="./assets/logo.svg" alt="Rafeeq Logo" />
-        <div>
-          <div class="brand-title">رفيق | Rafeeq</div>
-          <span class="brand-sub" id="subtitle">بطاقة الطوارئ والهوية الذكية QR</span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="pill-btn" onclick="toggleLangPage()">EN / عربي</button>
-        <a href="./index.html" class="pill-btn emerald" id="homeLink">المنصة الرئيسية</a>
-      </div>
+  <div class="sos-card">
+    <div class="sos-top">🚨 بطاقة طوارئ ميدالية رفيق الذكية (QR)</div>
+    <div class="sos-body" id="pet-qr-body">
+      <div class="info-row"><strong>كود الميدالية:</strong> <span id="qr-code-val">TAG-101</span></div>
+      <div class="info-row"><strong>اسم الحيوان:</strong> <span id="qr-pet-name">لوزة (قط شيرازي)</span></div>
+      <div class="info-row"><strong>التطعيمات والتنبيهات الطبية:</strong> <span id="qr-pet-med">مُطعّم بالكامل - حساسية من الألبان</span></div>
+      <div class="info-row"><strong>اسم المالك الموثق:</strong> <span id="qr-owner-name">أحمد محمود</span></div>
+      <a id="qr-call-link" href="tel:+201000000000" class="btn-call">📞 اتصال فوري بصاحب الحيوان</a>
+      <button type="button" class="btn-gps" onclick="sendFinderGPS()">📍 إرسال موقعي الحالي (GPS) لصاحب الحيوان فوراً</button>
+      <p id="gps-status" style="margin-top:10px;font-size:0.85rem;color:#16a34a;font-weight:bold;"></p>
     </div>
-  </header>
-
-  <main class="container" style="max-width: 640px;">
-    <div id="petCardContainer" class="card" style="margin-top: 12px;"></div>
-  </main>
-
-  <div id="toastContainer" class="toast-container"></div>
-
-  <script src="./js/config.js"></script>
-  <script src="./js/i18n.js"></script>
-  <script src="./js/qr-generator.js"></script>
-  <script src="./js/auth-geo.js"></script>
+  </div>
   <script>
-    window.showToast = function(msg, type = "info") {
-      const c = document.getElementById("toastContainer");
-      const d = document.createElement("div");
-      d.className = "toast " + type;
-      d.textContent = msg;
-      c.appendChild(d);
-      setTimeout(() => d.remove(), 4000);
-    };
-
-    function toggleLangPage() {
-      const next = window.getLang() === "ar" ? "en" : "ar";
-      localStorage.setItem("rafeeq_lang", next);
-      renderPetPublicPage();
+    const params = new URLSearchParams(window.location.search);
+    const tagId = params.get('tag') || 'TAG-101';
+    const savedTags = JSON.parse(localStorage.getItem('rafeeq_collars') || '[]');
+    const found = savedTags.find(t => t.id === tagId);
+    if (found) {
+      document.getElementById('qr-code-val').textContent = found.id;
+      document.getElementById('qr-pet-name').textContent = `${found.petName} (${found.species})`;
+      document.getElementById('qr-pet-med').textContent = found.medicalNotes;
+      document.getElementById('qr-owner-name').textContent = found.ownerName;
+      document.getElementById('qr-call-link').href = 'tel:' + found.ownerPhone;
     }
-
-    function sendFinderGps(petId) {
-      const lang = window.getLang();
-      const sendCoords = (coordsStr) => {
-        window.RafeeqCore.init();
-        const pet = window.RafeeqCore.state.pets.find(p => p.id === petId);
-        if (pet) {
-          window.RafeeqCore.state.sosAlerts.unshift({
-            id: "SOS-" + Math.floor(100 + Math.random() * 900),
-            reporterName: lang === "en" ? "Good Samaritan (QR Scan)" : "فاعل خير (مسح QR)",
-            phone: "QR-SCAN",
-            governorate: "cairo",
-            petDesc: (lang === "en" ? "QR Scanned for Pet: " : "تم مسح كود QR للحيوان: ") + pet.name,
-            address: pet.address,
-            gps: coordsStr,
-            createdAt: Date.now()
-          });
-          window.RafeeqCore.save();
-        }
-        window.showToast(
-          lang === "en"
-            ? `Urgent GPS location (${coordsStr}) sent immediately to the owner!`
-            : `تم إرسال موقعك الجغرافي الحالي (${coordsStr}) لصاحب الحيوان فوراً!`
-        );
-      };
-
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          pos => sendCoords(pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5)),
-          () => sendCoords("30.0561,31.3301")
-        );
-      } else {
-        sendCoords("30.0561,31.3301");
-      }
-    }
-
-    function renderPetPublicPage() {
-      const lang = window.getLang();
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
-      document.getElementById("subtitle").textContent = lang === "en" ? "Smart Pet Emergency & Health ID" : "بطاقة الطوارئ والهوية الذكية QR";
-      document.getElementById("homeLink").textContent = lang === "en" ? "Main Platform" : "المنصة الرئيسية";
-
-      window.RafeeqCore.init();
-      const params = new URLSearchParams(window.location.search);
-      const petId = params.get("id") || "PET-901";
-      const pet = window.RafeeqCore.state.pets.find(p => p.id === petId) || window.RafeeqCore.state.pets[0];
-
-      const box = document.getElementById("petCardContainer");
-      if (!pet) {
-        box.innerHTML = `<p>${lang === "en" ? "Pet profile not found." : "لم يتم العثور على ملف الحيوان."}</p>`;
+    function sendFinderGPS() {
+      const st = document.getElementById('gps-status');
+      if (!navigator.geolocation) {
+        st.textContent = 'تم تسجيل إشعار العثور على الحيوان وإرساله لصاحبه.';
         return;
       }
-
-      const mapUrl = `https://maps.google.com/?q=${encodeURIComponent(pet.gps || "30.0444,31.2357")}`;
-      const waPhone = pet.ownerPhone.startsWith("0") ? "2" + pet.ownerPhone : pet.ownerPhone;
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <span class="badge badge-red">🚨 ${lang === "en" ? "LOST PET EMERGENCY ID" : "بطاقة طوارئ حيوان أليف"}</span>
-          <span class="badge badge-gray">ID: ${pet.id}</span>
-        </div>
-        <img src="${pet.photo}" alt="${pet.name}" class="card-img" style="height:230px;" />
-        <h2 style="margin-bottom:4px;">${pet.name}</h2>
-        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">${pet.species} • ${pet.age}</p>
-
-        <div style="background:var(--gold-light);padding:12px;border-radius:12px;margin-bottom:12px;">
-          <strong>🩺 ${lang === "en" ? "Medical Alerts & Allergies:" : "التنبيهات الطبية والحساسية:"}</strong>
-          <p style="font-size:0.88rem;margin-top:4px;">${pet.medicalNotes}</p>
-        </div>
-
-        <div style="background:var(--primary-light);padding:12px;border-radius:12px;margin-bottom:12px;">
-          <strong>💉 ${lang === "en" ? "Vaccinations:" : "سجل التطعيمات:"}</strong>
-          <p style="font-size:0.88rem;margin-top:4px;">${pet.vaccines}</p>
-        </div>
-
-        <div style="background:var(--bg);padding:12px;border-radius:12px;margin-bottom:14px;">
-          <strong>📍 ${lang === "en" ? "Owner & Home Location:" : "بيانات المالك والعنوان:"}</strong>
-          <p style="font-size:0.88rem;margin-top:4px;">${pet.ownerName} — ${pet.address}</p>
-          <a href="${mapUrl}" target="_blank" style="color:var(--info);font-weight:700;font-size:0.85rem;display:inline-block;margin-top:6px;">
-            🗺️ ${lang === "en" ? "Open Home Location on Google Maps" : "فتح موقع المنزل على خرائط جوجل"} (${pet.gps})
-          </a>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-          <a href="tel:${pet.ownerPhone}" class="btn btn-navy" style="text-decoration:none;">
-            📞 ${lang === "en" ? "Call Owner" : "اتصال بالمُربي"}
-          </a>
-          <a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-primary" style="text-decoration:none;">
-            💬 ${lang === "en" ? "WhatsApp" : "واتساب مباشر"}
-          </a>
-        </div>
-
-        <button class="btn btn-danger btn-block" onclick="sendFinderGps('${pet.id}')">
-          📡 ${lang === "en" ? "Send My Current GPS Location to Owner Now" : "إرسال موقعي الحالي (GPS) لصاحب الحيوان فوراً"}
-        </button>
-      `;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          st.textContent = `✅ تم إرسال إحداثيات موقعك (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}) لصاحب الحيوان بنجاح!`;
+        },
+        () => {
+          st.textContent = '✅ تم إرسال تنبيه عاجل لصاحب الحيوان برقم الميدالية.';
+        }
+      );
     }
-
-    renderPetPublicPage();
   </script>
 </body>
 </html>

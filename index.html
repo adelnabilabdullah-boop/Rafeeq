@@ -3,136 +3,1098 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رفيق | Rafeeq - منصة التبني الموثق ورعاية الحيوانات الأليفة</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>رفيق | Rafeeq</title>
+  <link rel="manifest" href="./manifest.json?v=5.0.0" />
+  <link rel="apple-touch-icon" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./css/style.css?v=5.0.0" />
 </head>
 <body>
-  <!-- Top Header -->
-  <header class="app-header">
-    <div class="header-top">
-      <div class="brand-box" onclick="RafeeqCore.navigateTo({tab:'adoption', subView:null, labelAr:'التبني', labelEn:'Adoption'})">
-        <img src="./assets/logo.svg" alt="Rafeeq Logo" />
-        <div>
-          <div class="brand-title" data-i18n="appName">رفيق | Rafeeq</div>
-          <span class="brand-sub" data-i18n="appTagline">رعاية وتبني الحيوانات الأليفة</span>
-        </div>
-      </div>
+  <!-- Smart App Install Banner (Website only; hidden inside installed app) -->
+  <div id="smart-install-banner" class="install-banner">
+    <span id="install-banner-text" data-i18n="installTitle">ثبّت تطبيق رفيق على هاتفك لتجربة أسرع وإشعارات فورية</span>
+    <div style="display:flex;gap:6px;">
+      <button type="button" onclick="handleSmartAppInstall()" data-i18n="installBtn">تثبيت الآن</button>
+      <button type="button" style="background:transparent;color:#fff;border:1px solid #475569;" onclick="document.getElementById('smart-install-banner').classList.add('hidden')">✕</button>
+    </div>
+  </div>
 
-      <div class="header-actions">
-        <button class="pill-btn" onclick="openChangeGovModal()">📍 <span id="headerGovLabel">القاهرة</span></button>
-        <button class="pill-btn gold" onclick="RafeeqCore.navigateTo({tab:'account', subView:'wallet', labelAr:'المحفظة', labelEn:'Wallet'})">
-          💳 <span id="headerWalletLabel">0 ج.م</span>
-        </button>
-        <button class="pill-btn" onclick="toggleLanguage()" data-i18n="langBtn">English</button>
-        <button class="pill-btn emerald" onclick="RafeeqCore.navigateTo({tab:'admin', subView:null, labelAr:'لوحة الإدارة', labelEn:'Admin Panel'})">
-          🛡️ <span data-i18n="adminPanel">لوحة الإدارة</span>
-        </button>
-      </div>
+  <!-- Clean Top Bar: Logo + Single Language Button + Cart + Notifications + Guest Login ONLY -->
+  <header class="top-bar">
+    <div class="brand-box" onclick="navigateTo('home')">
+      <img src="./assets/logo.svg" alt="Rafeeq Logo" />
+      <span data-i18n="brand">رفيق</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btn-lang-toggle" class="icon-btn" onclick="RAFEEQ_I18N.toggle()">EN</button>
+      <button type="button" class="icon-btn" onclick="openCartModal()">🛒 <span id="top-cart-count" class="badge">0</span></button>
+      <button type="button" class="icon-btn" onclick="openNotificationsModal()">🔔 <span id="top-notif-count" class="badge">0</span></button>
+      <button type="button" id="btn-guest-login" class="btn-login-guest" onclick="openAuthModal()" data-i18n="loginBtn">تسجيل الدخول</button>
     </div>
   </header>
 
-  <!-- Persistent Back Navigation Bar -->
-  <div id="backNavBar" class="back-nav-bar">
-    <div class="back-nav-inner">
-      <button class="btn-back" onclick="RafeeqCore.goBack()">
-        <span>↩</span> <span data-i18n="back">رجوع</span>
-      </button>
-      <span id="currentPathLabel" style="font-size:0.82rem;font-weight:700;color:var(--muted);"></span>
-    </div>
-  </div>
-
   <main class="container">
-    <!-- Interactive Role Switcher for Instant Review -->
-    <div class="role-bar">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong data-i18n="demoRoleSwitch">تبديل الحساب التجريبي للمراجعة:</strong>
-        <div id="demoRolePills" class="role-pills"></div>
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="view-section active">
+      <!-- Urgent Street Emergency Ticker -->
+      <div class="emergency-bar">
+        <div class="emergency-ticker-row">
+          <span data-i18n="emergencyTickerLabel">🚨 طوارئ عاجلة:</span>
+          <span id="home-sos-ticker">جاري تحميل بلاغات الإنقاذ...</span>
+        </div>
+        <button type="button" class="btn-sos-now" onclick="openModal('modal-sos-report')" data-i18n="reportEmergencyBtn">🚨 بلّغ عن حالة طوارئ بالشارع</button>
       </div>
-      <button class="btn btn-outline btn-sm" onclick="RafeeqCore.resetDemo()">🔄 Reset</button>
-    </div>
 
-    <!-- Quick Actions Bar (5 Cards) -->
-    <section class="quick-actions">
-      <div class="qa-card" onclick="openCreatePetQrModal()">
-        <div class="qa-icon" style="background:var(--primary-light);">🏷️</div>
-        <div class="qa-title" data-i18n="quickQrTitle">كارت QR لحيواني</div>
-        <div class="qa-sub" data-i18n="quickQrSub">مجاني الآن</div>
+      <!-- Admin-Controlled Hero Image Slider -->
+      <div id="home-hero-slider" class="hero-slider"></div>
+
+      <!-- Quick Access Services Grid -->
+      <div class="section-title">
+        <span data-i18n="quickServices">خدمات رفيق السريعة</span>
       </div>
-      <div class="qa-card" onclick="openSosModal()">
-        <div class="qa-icon" style="background:var(--danger-light);">🚨</div>
-        <div class="qa-title" data-i18n="quickSosTitle">بلاغ طوارئ</div>
-        <div class="qa-sub" style="color:var(--danger);" data-i18n="quickSosSub">عنوان + GPS</div>
+      <div class="quick-grid">
+        <div class="quick-item" onclick="navigateTo('emergency')"><span class="q-icon">🚨</span><span data-i18n="srvEmergency">الطوارئ</span></div>
+        <div class="quick-item" onclick="navigateTo('clinics', 'hospital')"><span class="q-icon">🏥</span><span data-i18n="srvHospitals">المستشفيات</span></div>
+        <div class="quick-item" onclick="navigateTo('clinics', 'clinic')"><span class="q-icon">🩺</span><span data-i18n="srvClinics">العيادات</span></div>
+        <div class="quick-item" onclick="navigateTo('adoption')"><span class="q-icon">🐾</span><span data-i18n="srvAdoption">التبني</span></div>
+        <div class="quick-item" onclick="navigateTo('shelters')"><span class="q-icon">🏠</span><span data-i18n="srvShelters">الشيلدرات</span></div>
+        <div class="quick-item" onclick="navigateTo('rescuers')"><span class="q-icon">🦸</span><span data-i18n="srvRescuers">المنقذين</span></div>
+        <div class="quick-item" onclick="navigateTo('hosting')"><span class="q-icon">🏡</span><span data-i18n="srvHosting">الاستضافة</span></div>
+        <div class="quick-item" onclick="navigateTo('collar')"><span class="q-icon">🏷️</span><span data-i18n="srvCollar">الميدالية QR</span></div>
+        <div class="quick-item" onclick="openModal('modal-qr-scanner')"><span class="q-icon">📷</span><span data-i18n="srvQrScan">مسح QR</span></div>
+        <div class="quick-item" onclick="openCartModal()"><span class="q-icon">🛒</span><span data-i18n="srvCart">السلة</span></div>
+        <div class="quick-item" onclick="openModal('modal-legal')"><span class="q-icon">⚖️</span><span data-i18n="srvLegal">استشارة قانونية</span></div>
+        <div class="quick-item" onclick="navigateTo('support')"><span class="q-icon">🎧</span><span data-i18n="srvSupport">الدعم والشروط</span></div>
       </div>
-      <div class="qa-card" onclick="RafeeqCore.navigateTo({tab:'clinics', subView:null, labelAr:'العيادات', labelEn:'Clinics'})">
-        <div class="qa-icon" style="background:var(--info-light);">🏥</div>
-        <div class="qa-title" data-i18n="quickClinicTitle">احجز عيادة</div>
-        <div class="qa-sub" style="color:var(--info);" data-i18n="quickClinicSub">أقرب عيادة لك</div>
+
+      <!-- Featured Adoption Cards -->
+      <div class="section-title">
+        <span data-i18n="featuredAdoption">حيوانات تبحث عن بيت دافئ</span>
+        <button type="button" class="btn-outline btn-sm" onclick="navigateTo('adoption')">عرض الكل</button>
       </div>
-      <div class="qa-card" onclick="RafeeqCore.navigateTo({tab:'account', subView:'contracts', labelAr:'عقودي (15 يوم)', labelEn:'Contracts (15d)'})">
-        <div class="qa-icon" style="background:var(--gold-light);">📜</div>
-        <div class="qa-title" data-i18n="quickContractTitle">عقودي (15 يوم)</div>
-        <div class="qa-sub" style="color:var(--gold);" data-i18n="quickContractSub">التبني والمتابعة</div>
+      <div id="home-adoption-cards" class="cards-grid"></div>
+
+      <!-- Technical Support, Terms & FAQ Strip -->
+      <div class="card" style="margin-top:14px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong data-i18n="supportStripTitle">الدعم الفني، الشروط والأحكام، والأسئلة الشائعة</strong>
+          <button type="button" class="btn btn-sm" onclick="navigateTo('support')">فتح مركز الدعم والشروط</button>
+        </div>
       </div>
-      <div class="qa-card" onclick="openChatRoom('support_' + RafeeqCore.getCurrentUser().id, 'دعم الإدارة والشكاوى', 'support')">
-        <div class="qa-icon" style="background:#E2E8F0;">🎧</div>
-        <div class="qa-title" data-i18n="quickSupportTitle">دعم الإدارة</div>
-        <div class="qa-sub" style="color:var(--navy);" data-i18n="quickSupportSub">شكاوى ومساعدة</div>
+
+      <div class="disclaimer-box" data-i18n="legalDisclaimerShort">
+        تنويه قانوني: منصة رفيق وسيط تقني فقط وغير مسؤولة قانونياً أو مالياً عن نزاعات التبني أو الاستضافة؛ يحتفظ كل طرف بعقده الموقّع لاتخاذ الإجراءات القانونية بنفسه.
       </div>
     </section>
 
-    <!-- Dynamic View Outlet -->
-    <section id="mainContent"></section>
+    <!-- ==================== 2. STORES VIEW (No Merchant Chat) ==================== -->
+    <section id="view-stores" class="view-section">
+      <div class="section-title">
+        <span>🛍️ المتاجر والصيدليات البيطرية</span>
+        <button type="button" class="btn btn-sm" onclick="openModal('modal-add-product')">+ نشر منتج (للتجار)</button>
+      </div>
+      <div class="tabs-bar">
+        <button type="button" class="tab-pill active" onclick="filterStoreCat('all', this)" data-i18n="storeCatAll">الكل</button>
+        <button type="button" class="tab-pill" onclick="filterStoreCat('animals', this)" data-i18n="storeCatAnimals">الحيوانات</button>
+        <button type="button" class="tab-pill" onclick="filterStoreCat('pharmacies', this)" data-i18n="storeCatPharmacies">الصيدليات البيطرية</button>
+        <button type="button" class="tab-pill" onclick="filterStoreCat('food', this)" data-i18n="storeCatFood">الأكل والشرب</button>
+        <button type="button" class="tab-pill" onclick="filterStoreCat('accessories', this)" data-i18n="storeCatAccessories">الإكسسوارات</button>
+        <button type="button" class="tab-pill" onclick="filterStoreCat('supplies', this)" data-i18n="storeCatSupplies">مستلزمات الحيوانات</button>
+      </div>
+      <div id="stores-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- ==================== 3. MY ORDERS VIEW ==================== -->
+    <section id="view-orders" class="view-section">
+      <div class="section-title">
+        <span>📦 طلباتي، حجوزاتي، العقود، وحالات الإيداع والسحب</span>
+      </div>
+      <div id="orders-container" class="cards-grid"></div>
+    </section>
+
+    <!-- ==================== 4. UNIFIED CHAT VIEW ==================== -->
+    <section id="view-chat" class="view-section">
+      <div class="section-title">
+        <span>💬 المحادثات (التبني، الاستضافة، الإنقاذ، العيادات)</span>
+      </div>
+      <div id="chat-threads-list" class="tabs-bar"></div>
+      <div id="active-chat-header" class="card" style="padding:10px;margin-bottom:8px;"></div>
+      <div id="active-chat-messages" class="chat-box"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="text" id="chat-input-text" class="form-control" style="flex:1;" placeholder="اكتب رسالتك هنا..." />
+        <button type="button" class="btn-outline btn-sm" onclick="sendChatGPS()">📍 لوكيشن</button>
+        <label class="btn-outline btn-sm" style="cursor:pointer;">📷 صورة<input type="file" accept="image/*" hidden onchange="sendChatPhoto(this)" /></label>
+        <button type="button" class="btn" onclick="submitChatText()">إرسال</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MY ACCOUNT VIEW ==================== -->
+    <section id="view-account" class="view-section">
+      <div class="tabs-bar">
+        <button type="button" class="tab-pill active" onclick="switchAccountTab('profile', this)">👤 بياناتي وعنواني</button>
+        <button type="button" class="tab-pill" onclick="switchAccountTab('wallet', this)">💳 المحفظة</button>
+        <button type="button" class="tab-pill" onclick="switchAccountTab('verify', this)">🪪 توثيق الحساب</button>
+        <button type="button" class="tab-pill" onclick="navigateTo('orders')">📦 طلباتي</button>
+        <button type="button" class="tab-pill" onclick="openCartModal()">🛒 السلة</button>
+        <button type="button" id="btn-tab-admin" class="tab-pill" style="background:#0f172a;color:#fbbf24;" onclick="navigateTo('admin')">⚙️ لوحة الإدارة</button>
+      </div>
+      <div id="account-tab-content"></div>
+    </section>
+
+    <!-- ==================== SUB-VIEWS (Emergency, Clinics, Adoption, Shelters, Rescuers, Hosting, Collar, Support, Admin) ==================== -->
+    <section id="view-emergency" class="view-section">
+      <div class="section-title">
+        <span>🚨 بلاغات طوارئ الشارع والمستشفيات 24 ساعة</span>
+        <button type="button" class="btn-danger btn-sm" onclick="openModal('modal-sos-report')">+ بلاغ طوارئ جديد</button>
+      </div>
+      <div id="emergency-list" class="cards-grid"></div>
+    </section>
+
+    <section id="view-clinics" class="view-section">
+      <div class="section-title"><span>🏥 المستشفيات والعيادات البيطرية</span></div>
+      <div id="clinics-list" class="cards-grid"></div>
+    </section>
+
+    <section id="view-adoption" class="view-section">
+      <div class="section-title">
+        <span>🐾 التبني الموثق</span>
+        <button type="button" class="btn btn-sm" onclick="openModal('modal-add-adoption')">+ عرض حيوان للتبني</button>
+      </div>
+      <div id="adoption-list" class="cards-grid"></div>
+    </section>
+
+    <section id="view-shelters" class="view-section">
+      <div class="section-title"><span>🏠 الشيلدرات ومنشورات التبرع العيني</span></div>
+      <div id="shelters-list" class="cards-grid"></div>
+    </section>
+
+    <section id="view-rescuers" class="view-section">
+      <div class="section-title"><span>🦸 المنقذون الأفراد</span></div>
+      <div id="rescuers-list" class="cards-grid"></div>
+    </section>
+
+    <section id="view-hosting" class="view-section">
+      <div class="section-title"><span>🏡 استضافة الحيوانات (عقود مفتوحة المدة بضمان رفيق)</span></div>
+      <div id="hosting-list" class="cards-grid"></div>
+    </section>
+
+    <section id="view-collar" class="view-section">
+      <div class="section-title">
+        <span>🏷️ الميدالية الذكية QR</span>
+        <button type="button" class="btn btn-sm" onclick="openModal('modal-add-collar')">+ إنشاء ميدالية لحيوان</button>
+      </div>
+      <div id="collar-showcase" class="card" style="margin-bottom:12px;"></div>
+      <div id="collars-list" class="cards-grid"></div>
+    </section>
+
+    <section id="view-support" class="view-section">
+      <div class="section-title"><span>🎧 الدعم الفني، الشروط والأحكام، والأسئلة الشائعة</span></div>
+      <div id="support-content-box" class="card" style="padding:14px;"></div>
+    </section>
+
+    <section id="view-admin" class="view-section">
+      <div class="section-title">
+        <span>⚙️ لوحة الإدارة الشاملة (تحكم 100%)</span>
+        <button type="button" class="btn btn-sm" onclick="exportUsersToExcelCSV()" data-i18n="exportExcel">تصدير شيت Excel (CSV)</button>
+      </div>
+      <div class="tabs-bar">
+        <button type="button" class="tab-pill active" onclick="switchAdminTab('overview', this)">📊 الإحصائيات والأرباح</button>
+        <button type="button" class="tab-pill" onclick="switchAdminTab('users', this)">👥 المستخدمون والبطاقات</button>
+        <button type="button" class="tab-pill" onclick="switchAdminTab('reports', this)">🚩 البلاغات والمحادثات</button>
+        <button type="button" class="tab-pill" onclick="switchAdminTab('cms', this)">🎛️ التحكم في التطبيق والأسعار</button>
+      </div>
+      <div id="admin-tab-content"></div>
+    </section>
   </main>
 
-  <!-- Global Modal -->
-  <div id="globalModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-    <div class="modal-box">
+  <!-- Fixed 5-Icon Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" data-view="home" class="active" onclick="navigateTo('home')"><span class="b-icon">🏠</span><span data-i18n="navHome">الرئيسية</span></button>
+    <button type="button" data-view="stores" onclick="navigateTo('stores')"><span class="b-icon">🛍️</span><span data-i18n="navStores">المتاجر</span></button>
+    <button type="button" data-view="orders" onclick="navigateTo('orders')"><span class="b-icon">📦</span><span data-i18n="navOrders">طلباتي</span></button>
+    <button type="button" data-view="chat" onclick="navigateTo('chat')"><span class="b-icon">💬</span><span data-i18n="navChat">الدردشة</span></button>
+    <button type="button" data-view="account" onclick="navigateTo('account')"><span class="b-icon">👤</span><span data-i18n="navAccount">حسابي</span></button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Auth Modal (8 Account Types + Gmail/Email) -->
+  <div id="modal-auth" class="modal-backdrop">
+    <div class="modal-card">
       <div class="modal-header">
-        <h3 id="modalTitle" style="font-size:1.05rem;"></h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+        <strong>تسجيل الدخول أو إنشاء حساب جديد</strong>
+        <button type="button" class="btn-sm" onclick="closeModal('modal-auth')">✕</button>
       </div>
-      <div id="modalBody"></div>
+      <div class="form-group">
+        <label>نوع الحساب (اختر من 8 أنواع)</label>
+        <select id="auth-role" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label>الاسم</label>
+        <input type="text" id="auth-name" class="form-control" placeholder="الاسم بالكامل" />
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني (Gmail أو غيره)</label>
+        <input type="email" id="auth-email" class="form-control" placeholder="name@gmail.com" value="karim@example.com" />
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف</label>
+        <input type="tel" id="auth-phone" class="form-control" placeholder="010xxxxxxxx" />
+      </div>
+      <div class="form-group">
+        <label>الدولة (تحدد العملة تلقائياً)</label>
+        <select id="auth-country" class="form-control">
+          <option value="EG">مصر (جنيه مصري)</option>
+          <option value="SA">السعودية (ريال سعودي)</option>
+          <option value="AE">الإمارات (درهم إماراتي)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="submitAuthForm()">دخول / تسجيل</button>
+        <button type="button" class="btn-outline" onclick="quickDemoAdminLogin()">دخول سريع كـ Admin</button>
+      </div>
     </div>
   </div>
 
-  <!-- Toast Notifications -->
-  <div id="toastContainer" class="toast-container"></div>
+  <!-- Street Emergency Modal -->
+  <div id="modal-sos-report" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong>🚨 بلاغ طوارئ عاجل لحيوان بالشارع</strong>
+        <button type="button" class="btn-sm" onclick="closeModal('modal-sos-report')">✕</button>
+      </div>
+      <div class="form-group"><label>وصف الحالة</label><input type="text" id="sos-title" class="form-control" placeholder="مثال: قط مصاب بجانب محطة المترو" /></div>
+      <div class="form-group"><label>نوع الطارئ</label><select id="sos-type" class="form-control"><option>حادث / إصابة</option><option>مرض وإعياء شديد</option><option>حيوان مفقود بميدالية QR</option></select></div>
+      <div class="form-group"><label>المحافظة</label><select id="sos-gov" class="form-control"></select></div>
+      <div class="form-group"><label>صورة واحدة عرضية للحالة (تُحدد GPS تلقائياً)</label><input type="file" id="sos-photo" accept="image/*" class="form-control" /></div>
+      <button type="button" class="btn-danger" onclick="submitSOSForm()">نشر الاستغاثة وإرسال تنبيه فوري</button>
+    </div>
+  </div>
 
-  <!-- Bottom Navigation Bar -->
-  <nav class="bottom-nav">
-    <div class="nav-item active" data-tab="adoption" onclick="RafeeqCore.navigateTo({tab:'adoption', subView:null, labelAr:'التبني', labelEn:'Adoption'})">
-      <span class="ico">🐾</span>
-      <span data-i18n="navAdoption">التبني</span>
+  <!-- Add Adoption Listing Modal -->
+  <div id="modal-add-adoption" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>🐾 إضافة إعلان تبني (صورة واحدة عرضية)</strong><button type="button" class="btn-sm" onclick="closeModal('modal-add-adoption')">✕</button></div>
+      <div class="form-group"><label>اسم الحيوان وفصيلته</label><input type="text" id="adp-name" class="form-control" /></div>
+      <div class="form-group"><label>النوع</label><select id="adp-species" class="form-control"><option>قطط</option><option>كلاب</option><option>طيور</option><option>أخرى</option></select></div>
+      <div class="form-group"><label>المحافظة</label><select id="adp-gov" class="form-control"></select></div>
+      <div class="form-group"><label>شروط التبني والتطعيمات</label><textarea id="adp-notes" class="form-control"></textarea></div>
+      <div class="form-group"><label>صورة واحدة عرضية فقط</label><input type="file" id="adp-photo" accept="image/*" class="form-control" /></div>
+      <button type="button" class="btn" onclick="submitAdoptionListing()">نشر إعلان التبني</button>
     </div>
-    <div class="nav-item" data-tab="shop" onclick="RafeeqCore.navigateTo({tab:'shop', subView:null, labelAr:'المتجر والصيدلية', labelEn:'Shop & Pharmacy'})">
-      <span class="ico">🛍️</span>
-      <span data-i18n="navShop">المتجر والصيدلية</span>
-    </div>
-    <div class="nav-item" data-tab="clinics" onclick="RafeeqCore.navigateTo({tab:'clinics', subView:null, labelAr:'العيادات', labelEn:'Clinics'})">
-      <span class="ico">🏥</span>
-      <span data-i18n="navClinics">العيادات</span>
-    </div>
-    <div class="nav-item" data-tab="shelters" onclick="RafeeqCore.navigateTo({tab:'shelters', subView:null, labelAr:'الشيلترات', labelEn:'Shelters'})">
-      <span class="ico">🏠</span>
-      <span data-i18n="navShelters">الشيلترات</span>
-    </div>
-    <div class="nav-item" data-tab="account" onclick="RafeeqCore.navigateTo({tab:'account', subView:null, labelAr:'حسابي', labelEn:'My Account'})">
-      <span class="ico">👤</span>
-      <span data-i18n="navAccount">حسابي</span>
-    </div>
-  </nav>
+  </div>
 
-  <!-- Ordered Scripts (Compatible with both file:// and HTTP/HTTPS hosting) -->
-  <script src="./js/config.js"></script>
-  <script src="./js/i18n.js"></script>
-  <script src="./js/qr-generator.js"></script>
-  <script src="./js/auth-geo.js"></script>
-  <script src="./js/wallet-escrow.js"></script>
-  <script src="./js/app.js"></script>
+  <!-- Add Store Product Modal -->
+  <div id="modal-add-product" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>🛍️ نشر منتج في المتجر (صورة واحدة عرضية)</strong><button type="button" class="btn-sm" onclick="closeModal('modal-add-product')">✕</button></div>
+      <div class="form-group"><label>القسم</label><select id="prd-cat" class="form-control"><option value="animals">الحيوانات</option><option value="pharmacies">الصيدليات البيطرية</option><option value="food">الأكل والشرب</option><option value="accessories">الإكسسوارات</option><option value="supplies">مستلزمات الحيوانات</option></select></div>
+      <div class="form-group"><label>اسم المنتج</label><input type="text" id="prd-title" class="form-control" /></div>
+      <div class="form-group"><label>السعر</label><input type="number" id="prd-price" class="form-control" /></div>
+      <div class="form-group"><label>صورة واحدة عرضية</label><input type="file" id="prd-photo" accept="image/*" class="form-control" /></div>
+      <button type="button" class="btn" onclick="submitNewProduct()">نشر المنتج</button>
+    </div>
+  </div>
+
+  <!-- Add Smart QR Collar Modal -->
+  <div id="modal-add-collar" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>🏷️ إنشاء ميدالية ذكية QR لحيوانك</strong><button type="button" class="btn-sm" onclick="closeModal('modal-add-collar')">✕</button></div>
+      <div class="form-group"><label>اسم الحيوان</label><input type="text" id="col-name" class="form-control" /></div>
+      <div class="form-group"><label>الفصيلة والنوع</label><input type="text" id="col-species" class="form-control" /></div>
+      <div class="form-group"><label>التطعيمات والتنبيهات الطبية</label><textarea id="col-med" class="form-control"></textarea></div>
+      <button type="button" class="btn" onclick="submitNewCollar()">حفظ وتوليد كود QR</button>
+    </div>
+  </div>
+
+  <!-- Dual QR Scanner Modal (QR Pay + QR Verify) -->
+  <div id="modal-qr-scanner" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>📷 ماسح QR الذكي (دفع أو تحقق من عقد/ميدالية)</strong><button type="button" class="btn-sm" onclick="closeModal('modal-qr-scanner')">✕</button></div>
+      <div class="form-group">
+        <label>1. الدفع الفوري بـ QR (امسح أو أدخل كود المتجر/العيادة)</label>
+        <input type="text" id="qr-pay-merchant" class="form-control" placeholder="مثال: USR-STORE-1" value="USR-STORE-1" />
+        <input type="number" id="qr-pay-amount" class="form-control" style="margin-top:6px;" placeholder="المبلغ (مثلاً 500)" value="500" />
+        <button type="button" class="btn" style="margin-top:6px;" onclick="RAFEEQ_COMMERCE.executeQRPay(document.getElementById('qr-pay-merchant').value, document.getElementById('qr-pay-amount').value)">💸 دفع الآن من المحفظة</button>
+      </div>
+      <hr style="margin:12px 0;border-color:var(--border);" />
+      <div class="form-group">
+        <label>2. التحقق من ميدالية QR أو عقد تبني/استضافة</label>
+        <input type="text" id="qr-verify-code" class="form-control" placeholder="أدخل كود الميدالية TAG-101 أو رقم العقد" value="TAG-101" />
+        <button type="button" class="btn-outline" style="margin-top:6px;" onclick="alert(RAFEEQ_COMMERCE.verifyQRCode(document.getElementById('qr-verify-code').value))">🔍 تحقق الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal Consultation Modal -->
+  <div id="modal-legal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>⚖️ استشارة المستشار القانوني للمنصة</strong><button type="button" class="btn-sm" onclick="closeModal('modal-legal')">✕</button></div>
+      <p style="font-size:0.84rem;margin-bottom:8px;">تواصل مباشرة مع المستشار القانوني المخصص للمنصة لحل نزاعات عقود التبني أو الاستضافة.</p>
+      <div class="form-group"><label>موضوع الاستشارة</label><select id="leg-type" class="form-control"><option>نزاع عقد استضافة حيوان</option><option>إخلال بشروط عقد تبني</option><option>استفسار قانوني عام</option></select></div>
+      <div class="form-group"><label>رقم هاتفك ليتواصل معك المحامي</label><input type="tel" id="leg-phone" class="form-control" /></div>
+      <div class="form-group"><label>تفاصيل المشكلة ورقم العقد</label><textarea id="leg-details" class="form-control"></textarea></div>
+      <button type="button" class="btn" onclick="submitLegalForm()">إرسال الطلب وسداد الرسوم من المحفظة</button>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="modal-cart" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>🛒 سلة المشتريات وتأكيد العنوان</strong><button type="button" class="btn-sm" onclick="closeModal('modal-cart')">✕</button></div>
+      <div id="cart-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div id="modal-notifs" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>🔔 الإشعارات الفورية</strong><button type="button" class="btn-sm" onclick="closeModal('modal-notifs')">✕</button></div>
+      <div id="notifs-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Profile Viewer Modal (Click any person in Chat/Adoption/Hosting/Admin) -->
+  <div id="modal-user-profile" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><strong>👤 الملف الشخصي</strong><button type="button" class="btn-sm" onclick="closeModal('modal-user-profile')">✕</button></div>
+      <div id="user-profile-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./js/config.js?v=5.0.0"></script>
+  <script src="./js/i18n.js?v=5.0.0"></script>
+  <script src="./js/security.js?v=5.0.0"></script>
+  <script src="./js/auth-ocr.js?v=5.0.0"></script>
+  <script src="./js/services-contracts.js?v=5.0.0"></script>
+  <script src="./js/store-wallet-chat.js?v=5.0.0"></script>
+  <script src="./js/admin-app.js?v=5.0.0"></script>
+  <script>
+    // Register Auto-Updating Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js?v=5.0.0').then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
+              window.location.reload();
+            }
+          });
+        });
+      }).catch(() => {});
+    }
+
+    // Hide Smart Install Banner when running inside standalone app
+    (function checkStandalone() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        document.getElementById('smart-install-banner').classList.add('hidden');
+      }
+    })();
+
+    function handleSmartAppInstall() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const url = isIOS ? window.RAFEEQ_CONFIG.storeLinks.ios : window.RAFEEQ_CONFIG.storeLinks.android;
+      window.open(url, '_blank');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openAuthModal() {
+      const sel = document.getElementById('auth-role');
+      sel.innerHTML = window.RAFEEQ_CONFIG.accountTypes.map(a => `<option value="${a.id}">${a.ar} / ${a.en}</option>`).join('');
+      openModal('modal-auth');
+    }
+
+    function submitAuthForm() {
+      const ok = window.RAFEEQ_AUTH.registerOrLogin({
+        accountType: document.getElementById('auth-role').value,
+        name: document.getElementById('auth-name').value,
+        email: document.getElementById('auth-email').value,
+        phone: document.getElementById('auth-phone').value,
+        country: document.getElementById('auth-country').value
+      });
+      if (ok) closeModal('modal-auth');
+    }
+
+    function quickDemoAdminLogin() {
+      window.RAFEEQ_STATE.currentUser = window.RAFEEQ_STATE.users[0];
+      window.saveState();
+      window.updateTopBarAuth();
+      closeModal('modal-auth');
+      window.navigateTo('home');
+    }
+
+    async function submitSOSForm() {
+      const file = document.getElementById('sos-photo').files[0];
+      const img = file ? await window.RAFEEQ_SECURITY.processSingleLandscapeImage(file) : DEMO_IMG_SOS;
+      window.RAFEEQ_SERVICES.publishStreetEmergency(
+        document.getElementById('sos-title').value || 'حالة إنقاذ عاجلة',
+        document.getElementById('sos-type').value,
+        document.getElementById('sos-gov').value,
+        img
+      );
+      closeModal('modal-sos-report');
+    }
+
+    async function submitAdoptionListing() {
+      if (!window.RAFEEQ_SECURITY.requireVerifiedUser('نشر إعلان تبني')) return;
+      const file = document.getElementById('adp-photo').files[0];
+      const img = file ? await window.RAFEEQ_SECURITY.processSingleLandscapeImage(file) : DEMO_IMG_CAT;
+      const user = window.RAFEEQ_STATE.currentUser;
+      window.RAFEEQ_STATE.adoptions.unshift({
+        id: 'ADP-' + Date.now(),
+        petName: document.getElementById('adp-name').value || 'حيوان أليف للتبني',
+        species: document.getElementById('adp-species').value,
+        age: 'صغير',
+        governorate: document.getElementById('adp-gov').value,
+        notes: document.getElementById('adp-notes').value,
+        photo: img,
+        ownerId: user.id,
+        ownerName: user.name
+      });
+      window.saveState();
+      closeModal('modal-add-adoption');
+      window.renderAllViews();
+    }
+
+    async function submitNewProduct() {
+      if (!window.RAFEEQ_SECURITY.requireVerifiedUser('نشر منتج في المتجر')) return;
+      const file = document.getElementById('prd-photo').files[0];
+      const img = file ? await window.RAFEEQ_SECURITY.processSingleLandscapeImage(file) : DEMO_IMG_STORE;
+      const user = window.RAFEEQ_STATE.currentUser;
+      window.RAFEEQ_STATE.products.unshift({
+        id: 'PRD-' + Date.now(),
+        category: document.getElementById('prd-cat').value,
+        title: document.getElementById('prd-title').value || 'منتج بيطري',
+        priceEGP: Number(document.getElementById('prd-price').value || 100),
+        sellerId: user.id,
+        sellerName: user.name,
+        photo: img
+      });
+      window.saveState();
+      closeModal('modal-add-product');
+      window.renderAllViews();
+    }
+
+    function submitNewCollar() {
+      window.RAFEEQ_SERVICES.createSmartCollar(
+        document.getElementById('col-name').value || 'حيواني الأليف',
+        document.getElementById('col-species').value || 'قط / كلب',
+        document.getElementById('col-med').value || 'سليم ومطعم'
+      );
+      closeModal('modal-add-collar');
+    }
+
+    function submitLegalForm() {
+      window.RAFEEQ_SERVICES.requestLegalConsultation(
+        document.getElementById('leg-type').value,
+        document.getElementById('leg-details').value,
+        document.getElementById('leg-phone').value
+      );
+      closeModal('modal-legal');
+    }
+
+    function openCartModal() {
+      const state = window.RAFEEQ_STATE;
+      const user = state.currentUser;
+      const body = document.getElementById('cart-modal-body');
+      if (state.cart.length === 0) {
+        body.innerHTML = '<p>السلة فارغة حالياً.</p>';
+      } else {
+        const total = state.cart.reduce((s, i) => s + i.priceEGP, 0);
+        body.innerHTML = `
+          ${state.cart.map(i => `<div style="padding:6px 0;border-bottom:1px solid var(--border);">${RAFEEQ_SECURITY.escapeHTML(i.title)} — <strong>${RAFEEQ_SERVICES.formatMoney(i.priceEGP)}</strong></div>`).join('')}
+          <div style="margin:10px 0;font-weight:bold;">الإجمالي: ${RAFEEQ_SERVICES.formatMoney(total)}</div>
+          <div class="form-group">
+            <label>عنوان التوصيل المسجل في حسابك (يمكنك تغييره لهذا الطلب):</label>
+            <input type="text" id="checkout-addr-input" class="form-control" value="${user ? RAFEEQ_SECURITY.escapeHTML(user.address) : ''}" />
+          </div>
+          <button type="button" class="btn" onclick="RAFEEQ_COMMERCE.checkoutCart(document.getElementById('checkout-addr-input').value);closeModal('modal-cart');">✅ تأكيد الطلب والدفع من المحفظة</button>
+        `;
+      }
+      openModal('modal-cart');
+    }
+
+    function openNotificationsModal() {
+      const state = window.RAFEEQ_STATE;
+      const user = state.currentUser;
+      const list = state.notifications.filter(n => !user || n.userId === user.id || user.role === 'admin');
+      list.forEach(n => n.read = true);
+      window.saveState();
+      window.updateTopBarAuth();
+      document.getElementById('notifs-modal-body').innerHTML = list.length
+        ? list.map(n => `<div style="padding:8px;border-bottom:1px solid var(--border);font-size:0.85rem;">${RAFEEQ_SECURITY.escapeHTML(n.text)} <small style="color:var(--muted);">(${n.time})</small></div>`).join('')
+        : '<p>لا توجد إشعارات جديدة.</p>';
+      openModal('modal-notifs');
+    }
+
+    function openUserProfileModal(userId) {
+      const u = window.RAFEEQ_STATE.users.find(x => x.id === userId);
+      if (!u) return;
+      const historyHtml = (u.adoptionHistory && u.adoptionHistory.length)
+        ? u.adoptionHistory.map(h => `<li>تبنّى سابقاً: <strong>${h.petName}</strong> بتاريخ ${h.date} — التقييم: ${h.rating}</li>`).join('')
+        : '<li>لا يوجد سجل تبني سابق.</li>';
+      document.getElementById('user-profile-modal-body').innerHTML = `
+        <p><strong>الاسم:</strong> ${RAFEEQ_SECURITY.escapeHTML(u.name)}</p>
+        <p><strong>الصفة:</strong> ${u.role} | <strong>حالة التوثيق:</strong> ${u.kycStatus === 'verified' ? '✅ موثق بالبطاقة' : 'غير موثق'}</p>
+        <p><strong>المحافظة:</strong> ${u.governorate}</p>
+        <p><strong>سجل التبني والتقييمات:</strong></p>
+        <ul style="padding-right:18px;font-size:0.85rem;">${historyHtml}</ul>
+        <div class="btn-row">
+          <button type="button" class="btn-danger btn-sm" onclick="reportTarget('${u.id}', '${RAFEEQ_SECURITY.escapeHTML(u.name)}')">🚩 إبلاغ الإدارة عن هذا الحساب</button>
+        </div>
+      `;
+      openModal('modal-user-profile');
+    }
+
+    function reportTarget(targetId, label) {
+      const reason = prompt(`اكتب سبب البلاغ ضد (${label}):`);
+      if (!reason) return;
+      window.RAFEEQ_STATE.reports.unshift({
+        id: 'RPT-' + Date.now(),
+        targetId,
+        targetLabel: label,
+        reason,
+        reporterName: window.RAFEEQ_STATE.currentUser ? window.RAFEEQ_STATE.currentUser.name : 'زائر',
+        date: new Date().toLocaleString('ar-EG')
+      });
+      window.saveState();
+      alert('✅ تم إرسال البلاغ للإدارة وسيتم فحص الحساب والمحادثات فوراً.');
+    }
+
+    function openSupportTicket(prefill = '') {
+      window.navigateTo('support');
+      if (prefill) {
+        setTimeout(() => {
+          const box = document.getElementById('support-msg-input');
+          if (box) box.value = prefill;
+        }, 100);
+      }
+    }
+
+    function filterStoreCat(cat, btn) {
+      window.activeStoreCat = cat;
+      document.querySelectorAll('#view-stores .tab-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.renderAllViews();
+    }
+
+    function switchAccountTab(tab, btn) {
+      window.activeAccountTab = tab;
+      document.querySelectorAll('#view-account .tab-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.renderAllViews();
+    }
+
+    function switchAdminTab(tab, btn) {
+      window.activeAdminTab = tab;
+      document.querySelectorAll('#view-admin .tab-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.renderAllViews();
+    }
+
+    function submitChatText() {
+      const inp = document.getElementById('chat-input-text');
+      const chatId = window.RAFEEQ_STATE.chats[0].id;
+      if (!inp.value.trim()) return;
+      window.RAFEEQ_COMMERCE.sendChatMessage(chatId, inp.value.trim());
+      inp.value = '';
+    }
+
+    function sendChatGPS() {
+      const chatId = window.RAFEEQ_STATE.chats[0].id;
+      window.RAFEEQ_COMMERCE.sendChatMessage(chatId, '📍 موقعي الجغرافي المباشر (GPS)', '', 'https://maps.google.com/?q=30.0444,31.2357');
+    }
+
+    async function sendChatPhoto(input) {
+      if (!input.files[0]) return;
+      const img = await window.RAFEEQ_SECURITY.processSingleLandscapeImage(input.files[0]);
+      const chatId = window.RAFEEQ_STATE.chats[0].id;
+      window.RAFEEQ_COMMERCE.sendChatMessage(chatId, '📷 صورة متابعة / إثبات سلامة', img, '');
+    }
+
+    window.renderAllViews = function() {
+      const state = window.RAFEEQ_STATE;
+      const user = state.currentUser;
+
+      // Populate governorate dropdowns
+      ['sos-gov', 'adp-gov'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.options.length) {
+          el.innerHTML = window.RAFEEQ_CONFIG.egyptGovernorates.map(g => `<option>${g}</option>`).join('');
+        }
+      });
+
+      // Home SOS Ticker
+      const latestSOS = state.emergencies[0];
+      const ticker = document.getElementById('home-sos-ticker');
+      if (ticker && latestSOS) {
+        ticker.textContent = `${latestSOS.governorate}: ${latestSOS.title} (${latestSOS.status === 'needed' ? '🔴 مطلوب إنقاذ' : latestSOS.status === 'rescuing' ? '🟡 جاري الإنقاذ' : '🟢 تم الإنقاذ'})`;
+      }
+
+      // Hero Slider
+      const slider = document.getElementById('home-hero-slider');
+      if (slider) {
+        slider.innerHTML = state.settings.heroBanners.map((b, i) => `
+          <div class="hero-slide ${i === 0 ? 'active' : ''}">
+            <img src="${b.image}" alt="Banner" />
+            <div class="hero-caption"><h3>${RAFEEQ_SECURITY.escapeHTML(b.title)}</h3><p>${RAFEEQ_SECURITY.escapeHTML(b.subtitle)}</p></div>
+          </div>
+        `).join('');
+      }
+
+      // Home Adoption Cards
+      const homeAdp = document.getElementById('home-adoption-cards');
+      if (homeAdp) {
+        homeAdp.innerHTML = state.adoptions.slice(0, 2).map(a => `
+          <div class="card">
+            <img class="card-landscape-img" src="${a.photo}" alt="${RAFEEQ_SECURITY.escapeHTML(a.petName)}" />
+            <div class="card-body">
+              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(a.petName)}</div>
+              <div class="card-meta">${a.governorate} • ${a.species}</div>
+              <button type="button" class="btn btn-sm" onclick="navigateTo('adoption')">تفاصيل وطلب التبني</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Stores Grid (No Chat!)
+      const storesGrid = document.getElementById('stores-grid');
+      if (storesGrid) {
+        const list = window.activeStoreCat === 'all' ? state.products : state.products.filter(p => p.category === window.activeStoreCat);
+        storesGrid.innerHTML = list.map(p => `
+          <div class="card">
+            <img class="card-landscape-img" src="${p.photo}" alt="${RAFEEQ_SECURITY.escapeHTML(p.title)}" />
+            <div class="card-body">
+              <span class="tag-pill">${p.category}</span>
+              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(p.title)}</div>
+              <div class="card-meta">المتجر: ${RAFEEQ_SECURITY.escapeHTML(p.sellerName)}</div>
+              <strong>${RAFEEQ_SERVICES.formatMoney(p.priceEGP)}</strong>
+              <button type="button" class="btn btn-sm" onclick="RAFEEQ_COMMERCE.addToCart('${p.id}')">🛒 أضف للسلة</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Orders View
+      const ordersBox = document.getElementById('orders-container');
+      if (ordersBox) {
+        const myOrders = user ? state.orders.filter(o => o.buyerId === user.id || o.sellerId === user.id || user.role === 'admin') : [];
+        ordersBox.innerHTML = myOrders.length ? myOrders.map(o => `
+          <div class="card" style="padding:12px;">
+            <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(o.title)}</div>
+            <div class="card-meta">رقم العملية: ${o.id} • التاريخ: ${o.date}</div>
+            <div>المبلغ: <strong>${RAFEEQ_SERVICES.formatMoney(o.totalEGP)}</strong></div>
+            <div>الحالة: <span class="tag-pill">${RAFEEQ_SECURITY.escapeHTML(o.status)}</span></div>
+            ${o.deliveryAddress ? `<div class="card-meta">📍 ${RAFEEQ_SECURITY.escapeHTML(o.deliveryAddress)}</div>` : ''}
+            ${o.statusStep && o.statusStep < 4 ? `<button type="button" class="btn-outline btn-sm" onclick="RAFEEQ_COMMERCE.advanceOrderStep('${o.id}')">تحديث خطوة التوصيل (تأكيد / في الطريق / تم التوصيل)</button>` : ''}
+            ${o.category === 'contract' ? `<label class="btn btn-sm" style="margin-top:6px;cursor:pointer;">📤 رفع صورة العقد الموقّع يدوياً<input type="file" accept="image/*" hidden onchange="uploadSignedContractHandler('${o.id}', this)" /></label>` : ''}
+          </div>
+        `).join('') : '<div class="card" style="padding:14px;">لا توجد طلبات أو معاملات مسجلة حالياً.</div>';
+      }
+
+      // Chat View
+      const chat = state.chats[0];
+      const chatHeader = document.getElementById('active-chat-header');
+      const chatMsgs = document.getElementById('active-chat-messages');
+      if (chat && chatHeader && chatMsgs) {
+        chatHeader.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong>${RAFEEQ_SECURITY.escapeHTML(chat.title)}</strong>
+            <div class="btn-row">
+              <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${chat.partyBId}')">👤 بروفايل الطرف الآخر</button>
+              <button type="button" class="btn btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord('adoption', '${chat.partyBId}', 'قط شيرازي للتبني', 0)">📄 عقد تبني</button>
+              <button type="button" class="btn btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord('hosting_open', '${chat.partyBId}', 'استضافة مفتوحة المدة', 360)">🏡 عقد استضافة مفتوح</button>
+              <button type="button" class="btn-outline btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord('hosting_handover', '${chat.partyBId}', 'استلام الحيوان سليماً ومعافى', 360)">✅ عقد استلام الحيوان</button>
+            </div>
+          </div>
+        `;
+        chatMsgs.innerHTML = chat.messages.map(m => `
+          <div class="msg-bubble ${user && m.senderId === user.id ? 'me' : 'other'}">
+            <div style="font-size:0.74rem;font-weight:bold;cursor:pointer;text-decoration:underline;" onclick="openUserProfileModal('${m.senderId}')">${RAFEEQ_SECURITY.escapeHTML(m.senderName)} (${m.time})</div>
+            <div>${RAFEEQ_SECURITY.escapeHTML(m.text)}</div>
+            ${m.photo ? `<img src="${m.photo}" style="max-width:100%;border-radius:8px;margin-top:4px;" />` : ''}
+            ${m.gps ? `<a href="${m.gps}" target="_blank" style="color:#fbbf24;font-size:0.8rem;">فتح الموقع على الخريطة</a>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Emergency View
+      const emgList = document.getElementById('emergency-list');
+      if (emgList) {
+        emgList.innerHTML = state.emergencies.map(e => `
+          <div class="card">
+            <img class="card-landscape-img" src="${e.photo}" alt="Emergency" />
+            <div class="card-body">
+              <span class="tag-pill danger">${e.emergencyType} • ${e.governorate}</span>
+              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(e.title)}</div>
+              <div class="card-meta">GPS: ${e.gps} • الحالة: ${e.status === 'needed' ? '🔴 مطلوب إنقاذ' : e.status === 'rescuing' ? '🟡 جاري الإنقاذ' : '🟢 تم الإنقاذ'}</div>
+              <button type="button" class="btn-danger btn-sm" onclick="RAFEEQ_SERVICES.advanceEmergencyStatus('${e.id}')">🚑 تحديث حالة الإنقاذ</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Clinics & Hospitals View
+      const clnList = document.getElementById('clinics-list');
+      if (clnList) {
+        clnList.innerHTML = state.clinicsHospitals.map(c => `
+          <div class="card">
+            <img class="card-landscape-img" src="${c.photo}" alt="${c.name}" />
+            <div class="card-body">
+              <span class="tag-pill">${c.kind === 'hospital' ? '🏥 مستشفى بيطري 24 ساعة' : '🩺 عيادة بيطرية'}</span>
+              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(c.name)}</div>
+              <div class="card-meta">${c.governorate} • ${c.specialty}</div>
+              <div>الكشف: <strong>${RAFEEQ_SERVICES.formatMoney(c.feeEGP)}</strong></div>
+              <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">💬 حجز موعد ومراسلة</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Adoption View (Shows adopter history & rating badge!)
+      const adpList = document.getElementById('adoption-list');
+      if (adpList) {
+        const applicant = state.users.find(u => u.id === 'USR-ADOPTER-1');
+        const historyBadge = applicant && applicant.adoptionHistory.length
+          ? `⭐ سجل المتقدم للتبني: تبنّى سابقاً (${applicant.adoptionHistory[0].petName}) بتاريخ ${applicant.adoptionHistory[0].date} — تقييمه: ${applicant.adoptionHistory[0].rating}`
+          : '';
+        adpList.innerHTML = state.adoptions.map(a => `
+          <div class="card">
+            <img class="card-landscape-img" src="${a.photo}" alt="${a.petName}" />
+            <div class="card-body">
+              <span class="tag-pill">${a.governorate} • ${a.species}</span>
+              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(a.petName)}</div>
+              <div class="card-meta">${RAFEEQ_SECURITY.escapeHTML(a.notes)}</div>
+              <div class="tag-pill warn">${historyBadge}</div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm" onclick="openUserProfileModal('${a.ownerId}')">👤 بروفايل المُعلن</button>
+                <button type="button" class="btn-outline btn-sm" onclick="navigateTo('chat')">💬 دردشة وإبرام عقد تبني</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Shelters View (Follow Posts + Direct In-Kind Donation)
+      const shlList = document.getElementById('shelters-list');
+      if (shlList) {
+        shlList.innerHTML = state.shelterPosts.map(s => `
+          <div class="card">
+            <img class="card-landscape-img" src="${s.photo}" alt="${s.shelterName}" />
+            <div class="card-body">
+              <span class="tag-pill">${s.governorate} • شيلدر موثق</span>
+              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(s.shelterName)}</div>
+              <p style="font-size:0.85rem;">${RAFEEQ_SECURITY.escapeHTML(s.caption)}</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm" onclick="RAFEEQ_COMMERCE.addToCart('${s.neededProductId}', '${s.shelterId}');openCartModal();">🎁 تبرع عيني (دراي فود) لمقر الشيلدر</button>
+                <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${s.shelterId}')">➕ متابعة صفحة الشيلدر</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Rescuers View
+      const rscList = document.getElementById('rescuers-list');
+      if (rscList) {
+        rscList.innerHTML = `
+          <div class="card" style="padding:12px;">
+            <div class="card-title">🦸 منقذو الحيوانات الأفراد الموثقون</div>
+            <p class="card-meta">يستطيع المنقذون الموثقون عرض حالات الإنقاذ وطلب تبرعات عينية مباشرة من المتاجر بدون تحويل نقدي.</p>
+            <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">💬 تواصل مع منقذ</button>
+          </div>
+        `;
+      }
+
+      // Hosting View (Open-Ended Hosting + Escrow)
+      const hstList = document.getElementById('hosting-list');
+      if (hstList) {
+        hstList.innerHTML = state.hostingOffers.map(h => `
+          <div class="card">
+            <img class="card-landscape-img" src="${h.photo}" alt="${h.hostName}" />
+            <div class="card-body">
+              <span class="tag-pill">${h.governorate} • استضافة مفتوحة المدة</span>
+              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(h.hostName)}</div>
+              <div class="card-meta">${RAFEEQ_SECURITY.escapeHTML(h.capacity)}</div>
+              <div>الأجر اليومي: <strong>${RAFEEQ_SERVICES.formatMoney(h.dailyRateEGP)}</strong></div>
+              <div class="btn-row">
+                <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${h.hostId}')">👤 بروفايل المستضيف</button>
+                <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">💬 تواصل وإبرام عقد استضافة مفتوح</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Smart QR Collars View
+      const colShowcase = document.getElementById('collar-showcase');
+      const colList = document.getElementById('collars-list');
+      if (colShowcase) {
+        colShowcase.innerHTML = `
+          <img class="card-landscape-img" src="${state.settings.medalImage}" alt="Smart Medal" />
+          <div class="card-body">
+            <div class="card-title">اطلب ميدالية رفيق الذكية المطبوعة QR</div>
+            <div>السعر الحالي: <strong>${RAFEEQ_SERVICES.formatMoney(state.settings.medalPrice)}</strong></div>
+            <button type="button" class="btn btn-sm" onclick="orderPrintedSmartMedal()">🛒 أضف الميدالية الذكية للسلة</button>
+          </div>
+        `;
+      }
+      if (colList) {
+        colList.innerHTML = state.collars.map(c => `
+          <div class="card" style="padding:12px;">
+            <span class="tag-pill">كود QR: ${c.id}</span>
+            <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(c.petName)} (${RAFEEQ_SECURITY.escapeHTML(c.species)})</div>
+            <div class="card-meta">${RAFEEQ_SECURITY.escapeHTML(c.medicalNotes)}</div>
+            <a href="./pet-id.html?tag=${c.id}" target="_blank" class="btn-outline btn-sm" style="text-align:center;text-decoration:none;">🔗 معاينة صفحة مسح QR الطوارئ</a>
+          </div>
+        `).join('');
+      }
+
+      // Support, Terms & FAQ View
+      const supBox = document.getElementById('support-content-box');
+      if (supBox) {
+        supBox.innerHTML = `
+          <h3>📌 الشروط والأحكام</h3>
+          <p style="font-size:0.86rem;margin-bottom:10px;">${RAFEEQ_SECURITY.escapeHTML(state.settings.termsText)}</p>
+          <h3>❓ الأسئلة الشائعة</h3>
+          <pre style="white-space:pre-wrap;font-size:0.85rem;margin-bottom:12px;">${RAFEEQ_SECURITY.escapeHTML(state.settings.faqText)}</pre>
+          <h3>🎧 تواصل مع الدعم الفني (واستعادة الجيميل/الباسورد)</h3>
+          <div class="form-group"><textarea id="support-msg-input" class="form-control" placeholder="اكتب رسالتك أو رقمك القومي لاستعادة الحساب..."></textarea></div>
+          <button type="button" class="btn" onclick="submitSupportMessage()">إرسال للدعم الفني</button>
+        `;
+      }
+
+      // My Account Tabs
+      const accBox = document.getElementById('account-tab-content');
+      if (accBox) {
+        if (!user) {
+          accBox.innerHTML = `<div class="card" style="padding:14px;"><p>يرجى تسجيل الدخول لإدارة حسابك ومحفظتك وتوثيق البطاقة.</p><button type="button" class="btn" onclick="openAuthModal()">تسجيل الدخول</button></div>`;
+        } else if (window.activeAccountTab === 'profile') {
+          accBox.innerHTML = `
+            <div class="card" style="padding:14px;">
+              <div class="form-group"><label>الاسم</label><input type="text" id="prof-name" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.name)}" /></div>
+              <div class="form-group"><label>الهاتف</label><input type="tel" id="prof-phone" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.phone)}" /></div>
+              <div class="form-group"><label>المحافظة</label><input type="text" id="prof-gov" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.governorate)}" /></div>
+              <div class="form-group"><label>العنوان بالتفصيل (يظهر تلقائياً عند عمل أوردر)</label><input type="text" id="prof-addr" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.address)}" /></div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="RAFEEQ_AUTH.updateProfileWithAdminAlert(document.getElementById('prof-name').value, document.getElementById('prof-phone').value, document.getElementById('prof-gov').value, document.getElementById('prof-addr').value)">💾 حفظ البيانات</button>
+                <button type="button" class="btn-danger" onclick="logoutCurrentUser()">تسجيل الخروج</button>
+              </div>
+            </div>
+          `;
+        } else if (window.activeAccountTab === 'wallet') {
+          const accDef = window.RAFEEQ_CONFIG.accountTypes.find(a => a.id === user.role);
+          const myTxs = state.transactions.filter(t => t.userId === user.id);
+          accBox.innerHTML = `
+            <div class="card" style="padding:14px;margin-bottom:10px;">
+              <div class="card-title">💳 المحفظة الإلكترونية</div>
+              <div>الرصيد المتاح: <strong>${RAFEEQ_SERVICES.formatMoney(user.walletBalance)}</strong></div>
+              <div>الرصيد المعلّق بالضمان (Escrow): <strong>${RAFEEQ_SERVICES.formatMoney(user.escrowBalance)}</strong></div>
+              <div>كاش باك (1%): <strong>${RAFEEQ_SERVICES.formatMoney(user.cashbackBalance || 0)}</strong></div>
+              <div class="form-group" style="margin-top:10px;">
+                <label>المبلغ</label>
+                <input type="number" id="wal-amt" class="form-control" placeholder="أدخل المبلغ" value="500" />
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="RAFEEQ_COMMERCE.submitWalletRequest('deposit', document.getElementById('wal-amt').value, 'إنستا باي / فودافون كاش')">➕ إيداع رصيد (متاح للكل)</button>
+                ${accDef && accDef.canWithdraw ? `<button type="button" class="btn-outline" onclick="RAFEEQ_COMMERCE.submitWalletRequest('withdraw', document.getElementById('wal-amt').value, 'تحويل بنكي / محفظة')">➖ سحب أرباح</button>` : ''}
+                <button type="button" class="btn-outline" onclick="openModal('modal-qr-scanner')">📷 دفع بـ QR</button>
+              </div>
+            </div>
+            <div class="card" style="padding:12px;">
+              <strong>سجل المعاملات المالية:</strong>
+              ${myTxs.length ? myTxs.map(t => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">${RAFEEQ_SECURITY.escapeHTML(t.label)} — <strong>${t.amount}</strong> (${t.status})</div>`).join('') : '<p class="card-meta">لا توجد معاملات بعد.</p>'}
+            </div>
+          `;
+        } else if (window.activeAccountTab === 'verify') {
+          accBox.innerHTML = `
+            <div class="card" style="padding:14px;">
+              <div class="card-title">🪪 توثيق الحساب بالبطاقة وصورة الوجه (OCR)</div>
+              <p class="card-meta">الحالة الحالية: <strong>${user.kycStatus === 'verified' ? '✅ موثق بالكامل' : '⏳ غير موثق'}</strong></p>
+              <div class="form-group"><label>1. صورة وجه البطاقة الشخصية</label><input type="file" id="kyc-front" accept="image/*" capture="environment" class="form-control" /></div>
+              <div class="form-group"><label>2. صورة ظهر البطاقة الشخصية</label><input type="file" id="kyc-back" accept="image/*" capture="environment" class="form-control" /></div>
+              <div class="form-group"><label>3. صورة حية للوجه (Selfie) لمطابقتها بالبطاقة</label><input type="file" id="kyc-selfie" accept="image/*" capture="user" class="form-control" /></div>
+              <button type="button" class="btn" onclick="runKYCProcess()">🔍 قراءة البيانات تلقائياً وتوثيق الحساب</button>
+            </div>
+          `;
+        }
+      }
+
+      // Admin Dashboard
+      const admBox = document.getElementById('admin-tab-content');
+      if (admBox) {
+        if (window.activeAdminTab === 'overview') {
+          admBox.innerHTML = `
+            <div class="cards-grid">
+              <div class="card" style="padding:12px;"><div class="card-meta">إجمالي أرباح المنصة</div><strong>${RAFEEQ_SERVICES.formatMoney(state.platformRevenue)}</strong></div>
+              <div class="card" style="padding:12px;"><div class="card-meta">المصروفات</div><strong>${RAFEEQ_SERVICES.formatMoney(state.platformExpenses)}</strong></div>
+              <div class="card" style="padding:12px;"><div class="card-meta">صافي الربح</div><strong>${RAFEEQ_SERVICES.formatMoney(state.platformRevenue - state.platformExpenses)}</strong></div>
+              <div class="card" style="padding:12px;"><div class="card-meta">إجمالي الحسابات</div><strong>${state.users.length} حساب</strong></div>
+            </div>
+            <div class="card" style="padding:12px;margin-top:12px;">
+              <strong>🚨 تنبيهات تعديل البيانات بعد التوثيق (${state.adminAlerts.length}):</strong>
+              ${state.adminAlerts.map(a => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">${RAFEEQ_SECURITY.escapeHTML(a.userName)} (${a.nationalId}): ${RAFEEQ_SECURITY.escapeHTML(a.details)}</div>`).join('') || '<p class="card-meta">لا توجد تعديلات معلقة.</p>'}
+            </div>
+          `;
+        } else if (window.activeAdminTab === 'users') {
+          admBox.innerHTML = `
+            <div class="table-wrap card" style="padding:10px;">
+              <table class="data-table">
+                <thead><tr><th>الاسم</th><th>البريد / الباسورد</th><th>الرقم القومي</th><th>النوع</th><th>الرصيد</th><th>تحكم</th></tr></thead>
+                <tbody>
+                  ${state.users.map(u => `
+                    <tr>
+                      <td>${RAFEEQ_SECURITY.escapeHTML(u.name)}</td>
+                      <td>${RAFEEQ_SECURITY.escapeHTML(u.email)}<br><small>${RAFEEQ_SECURITY.escapeHTML(u.passwordHint || '')}</small></td>
+                      <td>${u.nationalId || '—'}</td>
+                      <td>${u.role}</td>
+                      <td>${u.walletBalance}</td>
+                      <td>
+                        <button type="button" class="btn-outline btn-sm" onclick="adminInspectID('${u.id}')">🪪 البطاقة</button>
+                        <button type="button" class="btn-outline btn-sm" onclick="adminAssignStaff('${u.id}')">👔 صلاحية</button>
+                        <button type="button" class="btn-danger btn-sm" onclick="adminToggleBan('${u.id}')">${u.banned ? 'فك حظر' : 'حظر/إلغاء'}</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (window.activeAdminTab === 'reports') {
+          admBox.innerHTML = `
+            <div class="card" style="padding:12px;margin-bottom:10px;">
+              <strong>🚩 البلاغات الواردة (${state.reports.length}):</strong>
+              ${state.reports.map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.85rem;">ضد: <strong>${RAFEEQ_SECURITY.escapeHTML(r.targetLabel)}</strong> — السبب: ${RAFEEQ_SECURITY.escapeHTML(r.reason)} <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${r.targetId}')">فحص</button></div>`).join('') || '<p class="card-meta">لا توجد بلاغات حالياً.</p>'}
+            </div>
+            <div class="card" style="padding:12px;">
+              <strong>👁️ مراقبة جميع المحادثات في المنصة (${state.chats.length}):</strong>
+              ${state.chats.map(c => `<div style="padding:6px 0;">${RAFEEQ_SECURITY.escapeHTML(c.title)} <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">دخول المحادثة</button></div>`).join('')}
+            </div>
+          `;
+        } else if (window.activeAdminTab === 'cms') {
+          admBox.innerHTML = `
+            <div class="card" style="padding:14px;">
+              <div class="form-group"><label>سعر الميدالية الذكية QR (ج.م)</label><input type="number" id="adm-medal-price" class="form-control" value="${state.settings.medalPrice}" /></div>
+              <div class="form-group"><label>تغيير صورة الميدالية الذكية QR</label><input type="file" id="adm-medal-img" accept="image/*" class="form-control" /></div>
+              <div class="form-group"><label>رسوم الاستشارة القانونية (50 أو 100 ج.م)</label><input type="number" id="adm-legal-fee" class="form-control" value="${state.settings.legalConsultFee}" /></div>
+              <div class="form-group"><label>عنوان الإعلان الرئيسي في الصفحة الرئيسية</label><input type="text" id="adm-banner-title" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(state.settings.heroBanners[0].title)}" /></div>
+              <div class="form-group"><label>تعديل الشروط والأحكام</label><textarea id="adm-terms" class="form-control">${RAFEEQ_SECURITY.escapeHTML(state.settings.termsText)}</textarea></div>
+              <button type="button" class="btn" onclick="saveAdminCMS()">💾 حفظ وتطبيق على التطبيق فوراً</button>
+            </div>
+          `;
+        }
+      }
+    };
+
+    async function runKYCProcess() {
+      const f1 = document.getElementById('kyc-front').files[0];
+      const f2 = document.getElementById('kyc-back').files[0];
+      const f3 = document.getElementById('kyc-selfie').files[0];
+      const img1 = f1 ? await window.RAFEEQ_SECURITY.processSingleLandscapeImage(f1) : DEMO_IMG_STORE;
+      const img2 = f2 ? await window.RAFEEQ_SECURITY.processSingleLandscapeImage(f2) : DEMO_IMG_STORE;
+      const img3 = f3 ? await window.RAFEEQ_SECURITY.processSingleLandscapeImage(f3) : DEMO_IMG_CAT;
+      const extracted = await window.RAFEEQ_AUTH.runCameraOCR(f1, f2, f3);
+      window.RAFEEQ_AUTH.completeKYCVerification(extracted, img1, img2, img3);
+      alert(`✅ تم استخراج البيانات تلقائياً وتوثيق الحساب:
+الاسم: ${extracted.fullName}
+الرقم القومي: ${extracted.nationalId}`);
+    }
+
+    async function uploadSignedContractHandler(serial, input) {
+      if (!input.files[0]) return;
+      const img = await window.RAFEEQ_SECURITY.processSingleLandscapeImage(input.files[0]);
+      window.RAFEEQ_SERVICES.uploadSignedContractImage(serial, img);
+    }
+
+    function orderPrintedSmartMedal() {
+      const state = window.RAFEEQ_STATE;
+      state.cart.push({
+        cartItemId: 'CRT-MEDAL-' + Date.now(),
+        productId: 'MEDAL-QR',
+        title: 'ميدالية رفيق الذكية المطبوعة QR',
+        category: 'accessories',
+        priceEGP: state.settings.medalPrice,
+        sellerId: 'USR-ADMIN',
+        sellerName: 'منصة رفيق الرسمية'
+      });
+      window.saveState();
+      window.updateTopBarAuth();
+      openCartModal();
+    }
+
+    function submitSupportMessage() {
+      const msg = document.getElementById('support-msg-input').value.trim();
+      if (!msg) return;
+      window.RAFEEQ_STATE.reports.unshift({
+        id: 'SUP-' + Date.now(),
+        targetId: window.RAFEEQ_STATE.currentUser ? window.RAFEEQ_STATE.currentUser.id : 'GUEST',
+        targetLabel: 'تذكرة دعم فني / استعادة حساب',
+        reason: msg,
+        reporterName: window.RAFEEQ_STATE.currentUser ? window.RAFEEQ_STATE.currentUser.name : 'زائر',
+        date: new Date().toLocaleString('ar-EG')
+      });
+      window.saveState();
+      alert('✅ تم إرسال رسالتك للدعم الفني وسيتم الرد عليك فوراً.');
+    }
+
+    function adminInspectID(userId) {
+      const u = window.RAFEEQ_STATE.users.find(x => x.id === userId);
+      if (!u) return;
+      alert(`🪪 بيانات التوثيق المخزنة:
+الاسم: ${u.name}
+الرقم القومي: ${u.nationalId || 'غير موثق'}
+العنوان: ${u.address}
+البريد: ${u.email} | الباسورد: ${u.passwordHint}`);
+    }
+
+    function adminAssignStaff(userId) {
+      const u = window.RAFEEQ_STATE.users.find(x => x.id === userId);
+      if (!u) return;
+      const role = prompt('اكتب الصلاحية للإدارة (accountant محاسب / hr موارد بشرية / moderator مشرف / support دعم فني):', 'accountant');
+      if (!role) return;
+      u.staffRole = role;
+      window.saveState();
+      alert(`✅ تم منح ${u.name} صلاحية (${role}).`);
+    }
+
+    function adminToggleBan(userId) {
+      const u = window.RAFEEQ_STATE.users.find(x => x.id === userId);
+      if (!u) return;
+      u.banned = !u.banned;
+      window.saveState();
+      window.renderAllViews();
+    }
+
+    async function saveAdminCMS() {
+      const state = window.RAFEEQ_STATE;
+      state.settings.medalPrice = Number(document.getElementById('adm-medal-price').value || 150);
+      state.settings.legalConsultFee = Number(document.getElementById('adm-legal-fee').value || 100);
+      state.settings.heroBanners[0].title = document.getElementById('adm-banner-title').value;
+      state.settings.termsText = document.getElementById('adm-terms').value;
+      const medalFile = document.getElementById('adm-medal-img').files[0];
+      if (medalFile) {
+        state.settings.medalImage = await window.RAFEEQ_SECURITY.processSingleLandscapeImage(medalFile);
+      }
+      window.saveState();
+      window.renderAllViews();
+      alert('✅ تم حفظ التعديلات وتحديث التطبيق فوراً!');
+    }
+
+    function logoutCurrentUser() {
+      window.RAFEEQ_STATE.currentUser = null;
+      window.saveState();
+      window.updateTopBarAuth();
+      window.navigateTo('home');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.RAFEEQ_I18N.apply();
+      window.updateTopBarAuth();
+      window.renderAllViews();
+    });
+  </script>
 </body>
 </html>
