@@ -1,16 +1,14 @@
 window.RAFEEQ_SERVICES = {
-  // Format price automatically in user's detected country currency
   formatMoney(amountEGP) {
     const user = window.RAFEEQ_STATE.currentUser;
     const cCode = (user && user.country) || localStorage.getItem('rafeeq_country') || 'EG';
     const c = window.RAFEEQ_CONFIG.countries[cCode] || window.RAFEEQ_CONFIG.countries.EG;
     const converted = Math.round(Number(amountEGP || 0) * c.rate);
     return window.RAFEEQ_I18N.lang === 'ar'
-      ? `${converted} ${c.symbolAr}`
-      : `${converted} ${c.symbolEn}`;
+      ? converted + ' ' + c.symbolAr
+      : converted + ' ' + c.symbolEn;
   },
 
-  // Publish Urgent Street Emergency Report (1 Landscape Photo + Auto GPS)
   publishStreetEmergency(title, emergencyType, governorate, photoData) {
     const state = window.RAFEEQ_STATE;
     const user = state.currentUser;
@@ -26,7 +24,7 @@ window.RAFEEQ_SERVICES = {
       governorate: governorate || user.governorate,
       photo: photoData,
       gps: '30.0444, 31.2357',
-      status: 'needed', // needed (🔴) -> rescuing (🟡) -> rescued (🟢)
+      status: 'needed',
       reporterId: user.id,
       reporterName: user.name,
       rescuerName: '',
@@ -34,18 +32,10 @@ window.RAFEEQ_SERVICES = {
     };
     state.emergencies.unshift(item);
 
-    // Notify all verified Rescuers, Shelters & Vet Hospitals in the same governorate
     state.users
-      .filter(
-        (u) =>
-          u.governorate === item.governorate &&
-          ['rescuer', 'shelter', 'hospital'].includes(u.role)
-      )
+      .filter((u) => u.governorate === item.governorate && ['rescuer', 'shelter', 'hospital'].includes(u.role))
       .forEach((responder) => {
-        window.pushNotification(
-          responder.id,
-          `🚨 استغاثة طوارئ عاجلة في ${item.governorate}: ${item.title}`
-        );
+        window.pushNotification(responder.id, '🚨 استغاثة طوارئ عاجلة في ' + item.governorate + ': ' + item.title);
       });
 
     window.saveState();
@@ -65,15 +55,12 @@ window.RAFEEQ_SERVICES = {
     }
     window.pushNotification(
       sos.reporterId,
-      `تحديث حالة بلاغ الطوارئ (${sos.title}): ${
-        sos.status === 'rescuing' ? '🟡 جاري الإنقاذ بواسطة ' + sos.rescuerName : '🟢 تم الإنقاذ بسلام'
-      }`
+      'تحديث حالة بلاغ الطوارئ (' + sos.title + '): ' + (sos.status === 'rescuing' ? '🟡 جاري الإنقاذ بواسطة ' + sos.rescuerName : '🟢 تم الإنقاذ بسلام')
     );
     window.saveState();
     window.renderAllViews();
   },
 
-  // Create Smart QR Collar (User can create multiple collars for multiple pets)
   createSmartCollar(petName, species, medicalNotes) {
     const state = window.RAFEEQ_STATE;
     const user = state.currentUser;
@@ -96,10 +83,9 @@ window.RAFEEQ_SERVICES = {
     localStorage.setItem('rafeeq_collars', JSON.stringify(state.collars));
     window.saveState();
     window.renderAllViews();
-    alert(`✅ تم إنشاء الميدالية الذكية بكود (${tagId})! يمكنك مسحها أو طلب طباعتها من السلة.`);
+    alert('✅ تم إنشاء الميدالية الذكية بكود (' + tagId + ')! يمكنك مسحها أو طلب طباعتها من السلة.');
   },
 
-  // Print Legal Contract (Adoption / Open-Ended Hosting / Hosting Handover Release)
   openPrintableContract(contractObj) {
     localStorage.setItem('rafeeq_active_print_contract', JSON.stringify(contractObj));
     window.open('contract-print.html', '_blank');
@@ -117,7 +103,6 @@ window.RAFEEQ_SERVICES = {
       address: 'المعادي - القاهرة'
     };
 
-    // For Hosting Start Contract, escrow payment is mandatory
     if (type === 'hosting_open') {
       if (partyA.walletBalance < amountEGP) {
         alert('رصيد محفظتك غير كافٍ لتفعيل عقد الاستضافة المفتوح. يرجى شحن المحفظة أولاً.');
@@ -130,7 +115,7 @@ window.RAFEEQ_SERVICES = {
         id: 'TX-' + Date.now(),
         userId: partyA.id,
         type: 'escrow_hold',
-        label: `حجز ضمان عقد استضافة مفتوح (${petSummary})`,
+        label: 'حجز ضمان عقد استضافة مفتوح (' + petSummary + ')',
         amount: -amountEGP,
         status: 'confirmed',
         date: new Date().toLocaleDateString('ar-EG')
@@ -156,7 +141,7 @@ window.RAFEEQ_SERVICES = {
       ],
       hosting_open: [
         'مدة الاستضافة مفتوحة تبدأ من تاريخ استلام المستضيف للحيوان وحتى تاريخ عودة المالك واستلامه.',
-        `تم سداد وحجز مبلغ (${this.formatMoney(amountEGP)}) عبر محفظة منصة رفيق، ويحق للمالك تمديد الرصيد إلكترونياً طوال فترة سفره دون الحاجة لإعادة التوقيع الورقي.`,
+        'تم سداد وحجز مبلغ (' + this.formatMoney(amountEGP) + ') عبر محفظة منصة رفيق، ويحق للمالك تمديد الرصيد إلكترونياً طوال فترة سفره دون الحاجة لإعادة التوقيع الورقي.',
         'يلتزم المستضيف بإرسال فيديو حي وصور مؤرخة كل 48 ساعة داخل الدردشة لإثبات سلامة الحيوان ونظافة مكان الإقامة.',
         'يُحظر نقل الحيوان لمكان آخر أو تسليمه لأي شخص آخر، ويلتزم المستضيف بالرعاية البيطرية الطارئة فوراً.',
         'في حال الإهمال أو انقطاع التواصل: يتم تجميد مستحقات المستضيف المالية فوراً، حظر حسابه، وملاحقته قضائياً ببيانات بطاقته القومية الموثقة.'
@@ -182,7 +167,7 @@ window.RAFEEQ_SERVICES = {
       partyBNid: partyB.nationalId,
       partyBPhone: partyB.phone,
       partyBAddress: partyB.address,
-      petSummary: `${petSummary} | القيمة المالية: ${this.formatMoney(amountEGP)}`,
+      petSummary: petSummary + ' | القيمة المالية: ' + this.formatMoney(amountEGP),
       amountEGP,
       signedImageUploaded: false,
       status: type === 'hosting_open' ? 'active_escrow' : 'awaiting_signed_upload',
@@ -195,13 +180,12 @@ window.RAFEEQ_SERVICES = {
       buyerId: partyA.id,
       sellerId: partyB.id,
       category: 'contract',
-      title: `${titles[type]} (${petSummary})`,
+      title: titles[type] + ' (' + petSummary + ')',
       totalEGP: amountEGP,
       status: 'بانتظار رفع صورة العقد الموقّع يدوياً',
       date: contract.date
     });
 
-    // If handover release contract is completed, release escrow to host
     if (type === 'hosting_handover' && amountEGP > 0) {
       partyA.escrowBalance = Math.max(0, partyA.escrowBalance - amountEGP);
       partyB.walletBalance = (partyB.walletBalance || 0) + amountEGP;
@@ -209,7 +193,7 @@ window.RAFEEQ_SERVICES = {
         id: 'TX-' + (Date.now() + 1),
         userId: partyB.id,
         type: 'hosting_payout',
-        label: `تحرير مستحقات استضافة بعد عقد الاستلام (${serial})`,
+        label: 'تحرير مستحقات استضافة بعد عقد الاستلام (' + serial + ')',
         amount: amountEGP,
         status: 'confirmed',
         date: contract.date
@@ -236,7 +220,6 @@ window.RAFEEQ_SERVICES = {
     alert('✅ تم رفع صورة العقد الموقّع وتوثيقه بنجاح على المنصة!');
   },
 
-  // Submit Paid Legal Consultation to Platform Lawyer
   requestLegalConsultation(caseType, details, phone) {
     const state = window.RAFEEQ_STATE;
     const user = state.currentUser;
@@ -246,7 +229,7 @@ window.RAFEEQ_SERVICES = {
     }
     const fee = state.settings.legalConsultFee || 100;
     if (user.walletBalance < fee) {
-      alert(`رصيدك غير كافٍ. رسوم الاستشارة القانونية هي ${this.formatMoney(fee)}.`);
+      alert('رصيدك غير كافٍ. رسوم الاستشارة القانونية هي ' + this.formatMoney(fee) + '.');
       window.navigateTo('account', 'wallet');
       return;
     }
@@ -268,7 +251,7 @@ window.RAFEEQ_SERVICES = {
       id: 'TX-' + Date.now(),
       userId: user.id,
       type: 'legal_fee',
-      label: `رسوم استشارة قانونية (${caseType})`,
+      label: 'رسوم استشارة قانونية (' + caseType + ')',
       amount: -fee,
       status: 'confirmed',
       date: new Date().toLocaleDateString('ar-EG')
@@ -277,7 +260,7 @@ window.RAFEEQ_SERVICES = {
       id: ticketId,
       buyerId: user.id,
       category: 'legal',
-      title: `استشارة قانونية: ${caseType}`,
+      title: 'استشارة قانونية: ' + caseType,
       totalEGP: fee,
       status: 'قيد المتابعة من المستشار القانوني',
       date: new Date().toLocaleDateString('ar-EG')

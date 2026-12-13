@@ -1,13 +1,13 @@
 window.RAFEEQ_CONFIG = {
   appName: 'رفيق | Rafeeq',
-  version: '5.0.0',
+  version: '5.1.3',
   firebase: {
     apiKey: 'AIzaSyRafeeqPlatformKeyReplaceMe',
     authDomain: 'rafeeq-platform.firebaseapp.com',
     projectId: 'rafeeq-platform',
     storageBucket: 'rafeeq-platform.appspot.com',
     messagingSenderId: '100200300400',
-    appId: '1:100200300400:web:rafeeq500final'
+    appId: '1:100200300400:web:rafeeq513final'
   },
   storeLinks: {
     android: 'https://play.google.com/store/apps/details?id=com.rafeeq.petcare',

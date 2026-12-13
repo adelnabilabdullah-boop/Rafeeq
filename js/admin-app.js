@@ -1,8 +1,7 @@
-// Default placeholder landscape SVG data URI for demo listings
-const DEMO_IMG_CAT = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#0f766e"/><text x="400" y="215" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="38" font-weight="bold">🐱 قط شيرازي للتبني الموثق</text><text x="400" y="265" text-anchor="middle" fill="#ccfbf1" font-family="Arial" font-size="22">صورة عرضية موحدة - منصة رفيق</text></svg>`);
-const DEMO_IMG_STORE = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#1e293b"/><text x="400" y="215" text-anchor="middle" fill="#fbbf24" font-family="Arial" font-size="38" font-weight="bold">🥣 دراي فود و مستلزمات بيطرية</text><text x="400" y="265" text-anchor="middle" fill="#e2e8f0" font-family="Arial" font-size="22">متاجر وصيدليات رفيق المعتمدة</text></svg>`);
-const DEMO_IMG_SOS = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#991b1b"/><text x="400" y="215" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="38" font-weight="bold">🚨 بلاغ إنقاذ عاجل بالشارع</text><text x="400" y="265" text-anchor="middle" fill="#fecaca" font-family="Arial" font-size="22">استجابة فورية للمنقذين والشيلدرات والمستشفيات</text></svg>`);
-const DEMO_IMG_MEDAL = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#115e59"/><text x="400" y="215" text-anchor="middle" fill="#fbbf24" font-family="Arial" font-size="38" font-weight="bold">🏷️ ميدالية رفيق الذكية QR</text><text x="400" y="265" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="22">تحديد موقع GPS فوري وبيانات طبية عند المسح</text></svg>`);
+const DEMO_IMG_CAT = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#0f766e"/><text x="400" y="215" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="38" font-weight="bold">🐱 قط شيرازي للتبني الموثق</text><text x="400" y="265" text-anchor="middle" fill="#ccfbf1" font-family="Arial" font-size="22">صورة عرضية موحدة - منصة رفيق</text></svg>');
+const DEMO_IMG_STORE = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#1e293b"/><text x="400" y="215" text-anchor="middle" fill="#fbbf24" font-family="Arial" font-size="38" font-weight="bold">🥣 دراي فود و مستلزمات بيطرية</text><text x="400" y="265" text-anchor="middle" fill="#e2e8f0" font-family="Arial" font-size="22">متاجر وصيدليات رفيق المعتمدة</text></svg>');
+const DEMO_IMG_SOS = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#991b1b"/><text x="400" y="215" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="38" font-weight="bold">🚨 بلاغ إنقاذ عاجل بالشارع</text><text x="400" y="265" text-anchor="middle" fill="#fecaca" font-family="Arial" font-size="22">استجابة فورية للمنقذين والشيلدرات والمستشفيات</text></svg>');
+const DEMO_IMG_MEDAL = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#115e59"/><text x="400" y="215" text-anchor="middle" fill="#fbbf24" font-family="Arial" font-size="38" font-weight="bold">🏷️ ميدالية رفيق الذكية QR</text><text x="400" y="265" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="22">تحديد موقع GPS فوري وبيانات طبية عند المسح</text></svg>');
 
 const DEFAULT_STATE = {
   currentUser: null,
@@ -27,9 +26,7 @@ const DEFAULT_STATE = {
       }
     ],
     supportPhone: '+201000000000',
-    faqText: '1. التصفح والشراء متاح للجميع، والتبني والاستضافة والبيع للموثقين بالبطاقة وصورة الوجه فقط.
-2. التبرع للشيلدر والمنقذين عيني فقط عبر المتاجر.
-3. منصة رفيق وسيط تقني فقط وغير مسؤولة عن النزاعات القانونية بين الأطراف.',
+    faqText: '1. التصفح والشراء متاح للجميع، والتبني والاستضافة والبيع للموثقين بالبطاقة وصورة الوجه فقط.\n2. التبرع للشيلدر والمنقذين عيني فقط عبر المتاجر.\n3. منصة رفيق وسيط تقني فقط وغير مسؤولة عن النزاعات القانونية بين الأطراف.',
     termsText: 'يلتزم جميع المستخدمين بالصدق، التوثيق بالبطاقة الشخصية الحقيقية، وعدم إساءة معاملة الحيوانات. يحق للإدارة حظر أي حساب مخالف فوراً.'
   },
   users: [
@@ -284,10 +281,10 @@ const DEFAULT_STATE = {
   ]
 };
 
-window.RAFEEQ_STATE = JSON.parse(localStorage.getItem('rafeeq_v5_state') || 'null') || DEFAULT_STATE;
+window.RAFEEQ_STATE = JSON.parse(localStorage.getItem('rafeeq_v51_state') || 'null') || DEFAULT_STATE;
 
 window.saveState = function() {
-  localStorage.setItem('rafeeq_v5_state', JSON.stringify(window.RAFEEQ_STATE));
+  localStorage.setItem('rafeeq_v51_state', JSON.stringify(window.RAFEEQ_STATE));
 };
 
 window.pushNotification = function(userId, text) {
@@ -306,7 +303,6 @@ window.updateTopBarAuth = function() {
   const cartBadge = document.getElementById('top-cart-count');
   const notifBadge = document.getElementById('top-notif-count');
 
-  // Login button visible ONLY for guests (never show email or verified status in top bar!)
   if (loginBtn) loginBtn.style.display = user ? 'none' : 'inline-block';
   if (cartBadge) cartBadge.textContent = window.RAFEEQ_STATE.cart.length;
   if (notifBadge) {
@@ -319,7 +315,7 @@ window.updateTopBarAuth = function() {
 
 window.navigateTo = function(viewName, subTab = null) {
   document.querySelectorAll('.view-section').forEach((sec) => {
-    sec.classList.toggle('active', sec.id === `view-${viewName}`);
+    sec.classList.toggle('active', sec.id === 'view-' + viewName);
   });
   document.querySelectorAll('.bottom-nav button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === viewName);
@@ -335,23 +331,21 @@ window.activeStoreCat = 'all';
 window.activeAccountTab = 'profile';
 window.activeAdminTab = 'overview';
 
-// Export Full Users & Financial Data to Excel-compatible CSV
 window.exportUsersToExcelCSV = function() {
   const state = window.RAFEEQ_STATE;
   const headers = ['ID', 'الاسم الكامل', 'البريد الإلكتروني', 'الهاتف', 'نوع الحساب', 'الدولة', 'المحافظة', 'العنوان', 'الرقم القومي', 'حالة التوثيق', 'رصيد المحفظة', 'المحظور'];
   const rows = state.users.map((u) => [
     u.id, u.name, u.email, u.phone, u.role, u.country, u.governorate,
-    `"${(u.address || '').replace(/"/g, '""')}"`,
-    `="${u.nationalId || ''}"`,
+    '"' + (u.address || '').split('"').join('""') + '"',
+    '="' + (u.nationalId || '') + '"',
     u.kycStatus, u.walletBalance, u.banned ? 'نعم' : 'لا'
   ]);
-  const csvContent = '﻿' + [headers.join(','), ...rows.map((r) => r.join(','))].join('
-');
+  const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Rafeeq_Users_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = 'Rafeeq_Users_Report_' + new Date().toISOString().slice(0, 10) + '.csv';
   a.click();
   URL.revokeObjectURL(url);
 };

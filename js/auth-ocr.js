@@ -1,8 +1,6 @@
 window.RAFEEQ_AUTH = {
-  // Simulate & Execute Camera OCR + Live Face Selfie Verification
   runCameraOCR(idFrontFile, idBackFile, selfieFile) {
     return new Promise((resolve) => {
-      // Deterministic extraction fallback if user uploads sample images
       const nowStamp = Date.now().toString().slice(-6);
       setTimeout(() => {
         resolve({
@@ -13,7 +11,7 @@ window.RAFEEQ_AUTH = {
           dob: '1998-05-14',
           faceMatchScore: 98.4
         });
-      }, 450);
+      }, 350);
     });
   },
 
@@ -45,14 +43,14 @@ window.RAFEEQ_AUTH = {
       governorate: data.governorate || 'القاهرة',
       address: data.address || 'لم يُحدد العنوان التفصيلي بعد',
       nationalId: '',
-      kycStatus: 'unverified', // unverified | verified
+      kycStatus: 'unverified',
       idFrontImg: '',
       idBackImg: '',
       selfieImg: '',
-      walletBalance: 500, // Initial demo balance for testing transactions immediately
+      walletBalance: 500,
       escrowBalance: 0,
       cashbackBalance: 0,
-      adoptionHistory: [], // { petName, date, rating }
+      adoptionHistory: [],
       banned: false,
       createdAt: new Date().toISOString().slice(0, 10)
     };
@@ -60,7 +58,6 @@ window.RAFEEQ_AUTH = {
     state.currentUser = newUser;
     window.saveState();
     window.updateTopBarAuth();
-    // Always land directly on Home (never block with forced verification screen)
     window.navigateTo('home');
     return true;
   },
@@ -70,17 +67,12 @@ window.RAFEEQ_AUTH = {
     const user = state.currentUser;
     if (!user) return;
 
-    // Enforce 1 Verified Account per National ID
     const duplicate = state.users.find(
       (u) => u.id !== user.id && u.nationalId === extracted.nationalId && u.kycStatus === 'verified'
     );
     if (duplicate) {
-      alert(
-        '⚠️ هذا الرقم القومي موثق بالفعل على حساب آخر! لا يُسمح بإنشاء أكثر من حساب موثق بنفس البطاقة. سيتم تحويلك للدعم الفني لاستعادة حسابك القديم.'
-      );
-      window.openSupportTicket(
-        `طلب استعادة حساب موثق بالرقم القومي (${extracted.nationalId}) - فقدان الجيميل أو كلمة المرور`
-      );
+      alert('⚠️ هذا الرقم القومي موثق بالفعل على حساب آخر! لا يُسمح بإنشاء أكثر من حساب موثق بنفس البطاقة. سيتم تحويلك للدعم الفني لاستعادة حسابك القديم.');
+      window.openSupportTicket('طلب استعادة حساب موثق بالرقم القومي (' + extracted.nationalId + ') - فقدان الجيميل أو كلمة المرور');
       return;
     }
 
@@ -92,17 +84,8 @@ window.RAFEEQ_AUTH = {
     user.idBackImg = idBackData;
     user.selfieImg = selfieData;
     user.kycStatus = 'verified';
-    user.ocrLockedData = {
-      name: extracted.fullName,
-      nationalId: extracted.nationalId,
-      governorate: extracted.governorate,
-      address: extracted.address
-    };
 
-    window.pushNotification(
-      user.id,
-      '✅ تم توثيق حسابك بنجاح عبر قراءة البطاقة ومطابقة صورة الوجه.'
-    );
+    window.pushNotification(user.id, '✅ تم توثيق حسابك بنجاح عبر قراءة البطاقة ومطابقة صورة الوجه.');
     window.saveState();
     window.renderAllViews();
   },
@@ -113,10 +96,10 @@ window.RAFEEQ_AUTH = {
     if (!user) return;
 
     const changes = [];
-    if (user.name !== newName) changes.push(`الاسم: (${user.name}) ← (${newName})`);
-    if (user.phone !== newPhone) changes.push(`الهاتف: (${user.phone}) ← (${newPhone})`);
-    if (user.governorate !== newGov) changes.push(`المحافظة: (${user.governorate}) ← (${newGov})`);
-    if (user.address !== newAddress) changes.push(`العنوان: (${user.address}) ← (${newAddress})`);
+    if (user.name !== newName) changes.push('الاسم: (' + user.name + ') ← (' + newName + ')');
+    if (user.phone !== newPhone) changes.push('الهاتف: (' + user.phone + ') ← (' + newPhone + ')');
+    if (user.governorate !== newGov) changes.push('المحافظة: (' + user.governorate + ') ← (' + newGov + ')');
+    if (user.address !== newAddress) changes.push('العنوان: (' + user.address + ') ← (' + newAddress + ')');
 
     user.name = newName;
     user.phone = newPhone;

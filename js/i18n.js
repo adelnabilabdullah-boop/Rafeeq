@@ -35,15 +35,7 @@ window.RAFEEQ_I18N = {
       storeCatPharmacies: 'الصيدليات البيطرية',
       storeCatFood: 'الأكل والشرب',
       storeCatAccessories: 'الإكسسوارات',
-      storeCatSupplies: 'مستلزمات الحيوانات',
-      addToCart: 'أضف للسلة',
-      checkoutConfirm: 'تأكيد الطلب',
-      walletTitle: 'المحفظة الإلكترونية',
-      depositBtn: 'إيداع رصيد',
-      withdrawBtn: 'سحب رصيد',
-      qrPayBtn: 'دفع بـ QR',
-      verifyTitle: 'توثيق الحساب بالبطاقة وصورة الوجه',
-      exportExcel: 'تصدير شيت Excel (CSV)'
+      storeCatSupplies: 'مستلزمات الحيوانات'
     },
     en: {
       brand: 'Rafeeq',
@@ -79,15 +71,7 @@ window.RAFEEQ_I18N = {
       storeCatPharmacies: 'Vet Pharmacies',
       storeCatFood: 'Food & Drink',
       storeCatAccessories: 'Accessories',
-      storeCatSupplies: 'Pet Supplies',
-      addToCart: 'Add to Cart',
-      checkoutConfirm: 'Confirm Order',
-      walletTitle: 'Digital Wallet',
-      depositBtn: 'Deposit',
-      withdrawBtn: 'Withdraw',
-      qrPayBtn: 'QR Pay',
-      verifyTitle: 'KYC Verification (ID Card + Face Selfie)',
-      exportExcel: 'Export Excel Sheet (CSV)'
+      storeCatSupplies: 'Pet Supplies'
     }
   },
   t(key) {
