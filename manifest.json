@@ -2,9 +2,9 @@
   "name": "رفيق | Rafeeq Pet Care & Rescue Platform",
   "short_name": "رفيق | Rafeeq",
   "description": "منصة رفيق المتكاملة للتبني الموثق، الاستضافة، الطوارئ، المتاجر، العيادات، والميدالية الذكية QR",
-  "start_url": "./index.html?v=5.0.0",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
   "orientation": "portrait",
   "icons": [

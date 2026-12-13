@@ -2,7 +2,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper Functions
     function isSignedIn() {
       return request.auth != null;
     }
@@ -25,7 +24,6 @@ service cloud.firestore {
       return isSignedIn() && getUserData().banned != true;
     }
 
-    // Users & KYC Records
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdminOrStaff();
       allow create: if isOwner(userId)
@@ -39,28 +37,23 @@ service cloud.firestore {
       allow delete: if isAdminOrStaff();
     }
 
-    // National ID Uniqueness Lock (1 Verified Account per National ID)
     match /nationalIds/{nidHash} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && !exists(/databases/$(database)/documents/nationalIds/$(nidHash));
       allow update, delete: if isAdminOrStaff();
     }
 
-    // Public Profiles (Stores, Pharmacies, Clinics, Hospitals, Shelters, Rescuers, Hosts)
     match /profiles/{profileId} {
       allow read: if true;
       allow write: if isOwner(profileId) || isAdminOrStaff();
     }
 
-    // Adoption, Hosting, Shelter Posts & Street Emergencies
     match /listings/{listingId} {
       allow read: if true;
       allow create: if isVerified() || (request.resource.data.type == 'emergency' && notBanned());
-      allow update: if isAdminOrStaff() || (notBanned() && resource.data.ownerId == request.auth.uid);
-      allow delete: if isAdminOrStaff() || (notBanned() && resource.data.ownerId == request.auth.uid);
+      allow update, delete: if isAdminOrStaff() || (notBanned() && resource.data.ownerId == request.auth.uid);
     }
 
-    // Legal Contracts (Adoption, Open-Ended Hosting, Hosting Handover Release)
     match /contracts/{contractId} {
       allow read: if isAdminOrStaff() || (
         isSignedIn() && (resource.data.partyAId == request.auth.uid || resource.data.partyBId == request.auth.uid)
@@ -71,21 +64,18 @@ service cloud.firestore {
       );
     }
 
-    // Smart QR Collars (Public emergency read for QR scan, owner/admin write)
     match /smartCollars/{collarId} {
       allow read: if true;
       allow create, update: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
       allow delete: if isAdminOrStaff() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
     }
 
-    // Wallet & Escrow Transactions (Strict server/admin validation)
     match /transactions/{txId} {
       allow read: if isAdminOrStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if notBanned() && request.resource.data.userId == request.auth.uid;
       allow update: if isAdminOrStaff();
     }
 
-    // Orders (Store, Pharmacy, In-Kind Shelter Donations, Smart Collar, Legal Consultation)
     match /orders/{orderId} {
       allow read: if isAdminOrStaff() || (
         isSignedIn() && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid)
@@ -96,7 +86,6 @@ service cloud.firestore {
       );
     }
 
-    // Private Chats (Accessible to participants AND Super Admin for moderation/disputes)
     match /chats/{chatId} {
       allow read, write: if isAdminOrStaff() || (
         notBanned() && request.auth.uid in resource.data.participants
@@ -108,13 +97,11 @@ service cloud.firestore {
       }
     }
 
-    // User & Post Reports
     match /reports/{reportId} {
       allow create: if notBanned();
       allow read, update, delete: if isAdminOrStaff();
     }
 
-    // Admin Platform Settings (Hero Banners, Medal Price/Image, Legal Fee, Terms, FAQ)
     match /platformSettings/{docId} {
       allow read: if true;
       allow write: if isAdminOrStaff();

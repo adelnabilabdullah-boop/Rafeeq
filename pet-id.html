@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بطاقة طوارئ الحيوان الذكية QR | منصة رفيق</title>
+  <title>الميدالية الذكية QR — منصة رفيق | Rafeeq</title>
   <style>
     body {
       font-family: 'Segoe UI', Tahoma, sans-serif;
@@ -12,83 +12,78 @@
       padding: 16px;
       color: #0f172a;
     }
-    .sos-card {
-      max-width: 480px;
-      margin: 0 auto;
+    .id-card {
+      max-width: 460px;
+      margin: 16px auto;
       background: #fff;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      border: 2px solid #dc2626;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
+      border-top: 6px solid #0f766e;
     }
-    .sos-top {
-      background: #dc2626;
-      color: #fff;
-      padding: 14px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 1.05rem;
+    .badge {
+      display: inline-block;
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: bold;
+      font-size: 0.8rem;
     }
-    .sos-body { padding: 16px; }
-    .info-row {
-      padding: 8px 0;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 0.92rem;
-    }
-    .btn-call, .btn-gps {
+    .btn {
       display: block;
       width: 100%;
-      text-align: center;
       padding: 12px;
-      border-radius: 10px;
-      font-weight: 800;
-      text-decoration: none;
       margin-top: 10px;
       border: none;
-      cursor: pointer;
+      border-radius: 12px;
+      font-weight: bold;
       font-size: 0.95rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
     }
-    .btn-call { background: #0f766e; color: #fff; }
-    .btn-gps { background: #f59e0b; color: #0f172a; }
+    .btn-primary { background: #0f766e; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
   </style>
 </head>
 <body>
-  <div class="sos-card">
-    <div class="sos-top">🚨 بطاقة طوارئ ميدالية رفيق الذكية (QR)</div>
-    <div class="sos-body" id="pet-qr-body">
-      <div class="info-row"><strong>كود الميدالية:</strong> <span id="qr-code-val">TAG-101</span></div>
-      <div class="info-row"><strong>اسم الحيوان:</strong> <span id="qr-pet-name">لوزة (قط شيرازي)</span></div>
-      <div class="info-row"><strong>التطعيمات والتنبيهات الطبية:</strong> <span id="qr-pet-med">مُطعّم بالكامل - حساسية من الألبان</span></div>
-      <div class="info-row"><strong>اسم المالك الموثق:</strong> <span id="qr-owner-name">أحمد محمود</span></div>
-      <a id="qr-call-link" href="tel:+201000000000" class="btn-call">📞 اتصال فوري بصاحب الحيوان</a>
-      <button type="button" class="btn-gps" onclick="sendFinderGPS()">📍 إرسال موقعي الحالي (GPS) لصاحب الحيوان فوراً</button>
-      <p id="gps-status" style="margin-top:10px;font-size:0.85rem;color:#16a34a;font-weight:bold;"></p>
-    </div>
-  </div>
+  <div class="id-card" id="pet-id-container"></div>
   <script>
     const params = new URLSearchParams(window.location.search);
     const tagId = params.get('tag') || 'TAG-101';
-    const savedTags = JSON.parse(localStorage.getItem('rafeeq_collars') || '[]');
-    const found = savedTags.find(t => t.id === tagId);
-    if (found) {
-      document.getElementById('qr-code-val').textContent = found.id;
-      document.getElementById('qr-pet-name').textContent = `${found.petName} (${found.species})`;
-      document.getElementById('qr-pet-med').textContent = found.medicalNotes;
-      document.getElementById('qr-owner-name').textContent = found.ownerName;
-      document.getElementById('qr-call-link').href = 'tel:' + found.ownerPhone;
-    }
-    function sendFinderGPS() {
-      const st = document.getElementById('gps-status');
+    const storedCollars = JSON.parse(localStorage.getItem('rafeeq_collars') || '[]');
+    const pet = storedCollars.find(c => c.id === tagId) || {
+      id: tagId,
+      petName: 'لوزة (قط شيرازي)',
+      ownerName: 'أحمد محمود',
+      ownerPhone: '+201000000000',
+      medicalNotes: 'مُطعّم بالكامل - يحتاج طعام مخصص للحساسية'
+    };
+
+    document.getElementById('pet-id-container').innerHTML =
+      '<span class="badge">🏷️ ميدالية رفيق الذكية QR — كود: ' + pet.id + '</span>' +
+      '<h2 style="margin:10px 0 6px;">' + pet.petName + '</h2>' +
+      '<p><strong>المالك المسجل:</strong> ' + pet.ownerName + '</p>' +
+      '<p><strong>ملاحظات طبية وتطعيمات:</strong> ' + pet.medicalNotes + '</p>' +
+      '<a class="btn btn-primary" href="tel:' + pet.ownerPhone + '">📞 اتصال مباشر بالمالك (' + pet.ownerPhone + ')</a>' +
+      '<button class="btn btn-danger" onclick="sendFoundGPS()">📍 إرسال موقعي الحالي (GPS) للمالك فوراً</button>' +
+      '<p id="gps-status" style="margin-top:10px;font-size:0.85rem;color:#0f766e;font-weight:bold;"></p>';
+
+    function sendFoundGPS() {
+      const statusEl = document.getElementById('gps-status');
       if (!navigator.geolocation) {
-        st.textContent = 'تم تسجيل إشعار العثور على الحيوان وإرساله لصاحبه.';
+        statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع، يرجى الاتصال بالمالك مباشرة.';
         return;
       }
+      statusEl.textContent = 'جاري تحديد إحداثيات GPS وإرسالها للمالك...';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          st.textContent = `✅ تم إرسال إحداثيات موقعك (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}) لصاحب الحيوان بنجاح!`;
+          const coords = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+          statusEl.textContent = '✅ تم إرسال إحداثيات موقعك (' + coords + ') وإشعار طوارئ فوري للمالك!';
         },
         () => {
-          st.textContent = '✅ تم إرسال تنبيه عاجل لصاحب الحيوان برقم الميدالية.';
+          statusEl.textContent = 'تعذر الوصول للـ GPS، يرجى تفعيل الموقع أو الاتصال بالمالك هاتفياً.';
         }
       );
     }

@@ -3,25 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عقد إلكتروني موثق | منصة رفيق</title>
+  <title>عقد قانوني موثق — منصة رفيق | Rafeeq</title>
   <style>
     @page { size: A4; margin: 14mm; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-      color: #000;
-      background: #fff;
-      margin: 0;
-      padding: 18px;
-      line-height: 1.55;
-      font-size: 13.5px;
-    }
-    .doc-box {
-      max-width: 780px;
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #000; }
+    body { margin: 0; padding: 16px; background: #f8fafc; }
+    .a4-sheet {
+      max-width: 794px;
       margin: 0 auto;
-      border: 1.5px solid #000;
-      padding: 20px 24px;
+      background: #fff;
+      border: 2px solid #000;
+      padding: 22px 26px;
     }
-    .header-row {
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -29,131 +23,141 @@
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
-    .header-row h1 { font-size: 19px; margin: 0; }
-    .serial-box {
-      border: 1px solid #000;
-      padding: 6px 10px;
+    .header h1 { font-size: 1.25rem; margin: 0; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
       font-weight: bold;
-      font-size: 12px;
-      text-align: center;
-    }
-    h2 {
-      font-size: 15px;
-      margin: 12px 0 6px;
-      border-bottom: 1px solid #444;
-      padding-bottom: 3px;
     }
     .parties-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
-    .party-card {
-      border: 1px solid #333;
-      padding: 8px 10px;
-    }
-    ul.clauses {
-      margin: 6px 0 12px;
-      padding-right: 18px;
-    }
-    ul.clauses li { margin-bottom: 5px; }
-    .disclaimer {
+    .party-box {
       border: 1px solid #000;
-      padding: 8px 10px;
-      font-size: 12px;
-      margin-top: 10px;
-      background: #f9f9f9;
+      padding: 10px;
+      font-size: 0.84rem;
+      line-height: 1.55;
     }
-    /* Clean open signature space without any bottom bar or line clutter */
-    .signatures-area {
+    .clauses {
+      font-size: 0.85rem;
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+    .clauses li { margin-bottom: 6px; }
+    .disclaimer {
+      border: 1.5px solid #000;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+    .signatures {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 30px;
-      margin-top: 26px;
-      padding-bottom: 45px;
-    }
-    .sig-col {
+      gap: 20px;
       text-align: center;
-      font-weight: bold;
+      font-size: 0.86rem;
+      margin-top: 14px;
+    }
+    .sig-line {
+      border-top: 1px solid #000;
+      margin-top: 38px;
+      padding-top: 6px;
     }
     .no-print {
       text-align: center;
       margin-bottom: 14px;
     }
     .no-print button {
-      background: #0f766e;
+      background: #000;
       color: #fff;
       border: none;
       padding: 10px 22px;
-      font-size: 14px;
+      font-size: 0.95rem;
       font-weight: bold;
-      border-radius: 8px;
       cursor: pointer;
+      border-radius: 6px;
     }
-    @media print { .no-print { display: none; } }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none; }
+      .a4-sheet { border: 1.5px solid #000; }
+    }
   </style>
 </head>
 <body>
   <div class="no-print">
-    <button onclick="window.print()">🖨️ طباعة العقد (A4) للتوقيع اليدوي</button>
+    <button onclick="window.print()">🖨️ طباعة العقد (A4) أو حفظ كملف PDF للتوقيع اليدوي</button>
   </div>
-  <div class="doc-box" id="contract-container">
-    <div class="header-row">
-      <div>
-        <h1 id="c-title">عقد اتفاق قانوني موثق عبر منصة رفيق</h1>
-        <div id="c-date">التاريخ: —</div>
-      </div>
-      <div class="serial-box">
-        <div>رقم العقد / QR التحقق</div>
-        <div id="c-serial">RFQ-000000</div>
-      </div>
-    </div>
-
-    <div class="parties-grid">
-      <div class="party-card">
-        <strong>بيانات الطرف الأول (المُسلِّم / المالك):</strong>
-        <div id="c-party-a">—</div>
-      </div>
-      <div class="party-card">
-        <strong>بيانات الطرف الثاني (المُتبنّي / المستضيف):</strong>
-        <div id="c-party-b">—</div>
-      </div>
-    </div>
-
-    <h2>بيانات الحيوان والمقابل المالي</h2>
-    <div id="c-pet-details">—</div>
-
-    <h2>البنود والشروط القانونية الملزمة</h2>
-    <ul class="clauses" id="c-clauses"></ul>
-
-    <div class="disclaimer">
-      <strong>إقرار إخلاء مسؤولية المنصة:</strong> يقر الطرفان بأن منصة «رفيق» هي وسيلة ربط وتوثيق إلكتروني فقط، وليست طرفاً في هذا العقد ولا تتحمل أي مسؤولية قانونية أو جنائية أو مالية عن أي إخلال أو نزاع ينشأ بين الطرفين؛ ويحتفظ كل طرف بنسخته الموقعة يدوياً لاتخاذ كافة الإجراءات القانونية والقضائية أمام الجهات المختصة مباشرة.
-    </div>
-
-    <div class="signatures-area">
-      <div class="sig-col">توقيع الطرف الأول وبصمته</div>
-      <div class="sig-col">توقيع الطرف الثاني وبصمته</div>
-    </div>
-  </div>
+  <div class="a4-sheet" id="contract-sheet"></div>
 
   <script>
-    (function() {
+    (function renderContract() {
       const raw = localStorage.getItem('rafeeq_active_print_contract');
-      if (!raw) return;
-      const c = JSON.parse(raw);
-      document.getElementById('c-title').textContent = c.title;
-      document.getElementById('c-date').textContent = 'تاريخ التحرير: ' + c.date;
-      document.getElementById('c-serial').textContent = c.serial;
-      document.getElementById('c-party-a').innerHTML = `الاسم: ${c.partyAName}<br>الرقم القومي: ${c.partyANid}<br>الهاتف: ${c.partyAPhone}<br>العنوان: ${c.partyAAddress}`;
-      document.getElementById('c-party-b').innerHTML = `الاسم: ${c.partyBName}<br>الرقم القومي: ${c.partyBNid}<br>الهاتف: ${c.partyBPhone}<br>العنوان: ${c.partyBAddress}`;
-      document.getElementById('c-pet-details').innerHTML = c.petSummary;
-      const ul = document.getElementById('c-clauses');
-      c.clauses.forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        ul.appendChild(li);
-      });
+      const data = raw ? JSON.parse(raw) : {
+        serial: 'RFQ-2026-0001',
+        title: 'عقد تبني / استضافة حيوان أليف موثق',
+        date: new Date().toLocaleDateString('ar-EG'),
+        partyAName: 'الطرف الأول (المُسلِّم / المالك)',
+        partyANid: '29001010100001',
+        partyAPhone: '01000000000',
+        partyAAddress: 'القاهرة - جمهورية مصر العربية',
+        partyBName: 'الطرف الثاني (المُتبنّي / المستضيف)',
+        partyBNid: '29505050100002',
+        partyBPhone: '01100000000',
+        partyBAddress: 'الجيزة - جمهورية مصر العربية',
+        petSummary: 'حيوان أليف موثق عبر منصة رفيق',
+        clauses: [
+          'يلتزم الطرف الثاني بتوفير الرعاية الصحية والغذائية الكاملة وعدم إيذاء الحيوان أو بيعه أو التنازل عنه.',
+          'يلتزم الطرف الثاني بإرسال صور وفيديو دوري للحيوان داخل محادثة منصة رفيق للاطمئنان على سلامته.'
+        ]
+      };
+
+      const clausesHtml = (data.clauses || []).map(c => '<li>' + c + '</li>').join('');
+      document.getElementById('contract-sheet').innerHTML =
+        '<div class="header">' +
+          '<div>' +
+            '<h1>' + data.title + '</h1>' +
+            '<div>منصة رفيق للرعاية البيطرية والإنقاذ والتبني الموثق</div>' +
+          '</div>' +
+          '<div style="text-align:left;font-size:0.82rem;">' +
+            '<div><strong>كود التحقق QR:</strong> ' + data.serial + '</div>' +
+            '<div><strong>التاريخ:</strong> ' + data.date + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="meta-row">' +
+          '<span>الرقم المرجعي للعقد: ' + data.serial + '</span>' +
+          '<span>بيانات الحيوان / الخدمة: ' + data.petSummary + '</span>' +
+        '</div>' +
+        '<div class="parties-grid">' +
+          '<div class="party-box">' +
+            '<strong>بيانات الطرف الأول:</strong><br>' +
+            'الاسم: ' + data.partyAName + '<br>' +
+            'الرقم القومي: ' + data.partyANid + '<br>' +
+            'الهاتف: ' + data.partyAPhone + '<br>' +
+            'العنوان: ' + data.partyAAddress +
+          '</div>' +
+          '<div class="party-box">' +
+            '<strong>بيانات الطرف الثاني:</strong><br>' +
+            'الاسم: ' + data.partyBName + '<br>' +
+            'الرقم القومي: ' + data.partyBNid + '<br>' +
+            'الهاتف: ' + data.partyBPhone + '<br>' +
+            'العنوان: ' + data.partyBAddress +
+          '</div>' +
+        '</div>' +
+        '<ol class="clauses">' + clausesHtml + '</ol>' +
+        '<div class="disclaimer">' +
+          'إقرار إخلاء مسؤولية المنصة: يقر الطرفان بأن منصة رفيق هي وسيط تقني للتوثيق فقط، ولا تتحمل أي مسؤولية قانونية أو مالية عن أي نزاع ينشأ بين الطرفين، ويحتفظ كل طرف بنسخة موقّعة يدوياً من هذا العقد لاتخاذ الإجراءات القانونية بنفسه.' +
+        '</div>' +
+        '<div class="signatures">' +
+          '<div>توقيع الطرف الأول وبصمته<div class="sig-line">الاسم والتوقيع</div></div>' +
+          '<div>توقيع الطرف الثاني وبصمته<div class="sig-line">الاسم والتوقيع</div></div>' +
+        '</div>';
     })();
   </script>
 </body>

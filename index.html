@@ -5,12 +5,466 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f766e" />
   <title>رفيق | Rafeeq</title>
-  <link rel="manifest" href="./manifest.json?v=5.0.0" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/logo.svg" />
-  <link rel="stylesheet" href="./css/style.css?v=5.0.0" />
+  <style>
+:root {
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --primary-light: #ccfbf1;
+  --accent: #f59e0b;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --success: #16a34a;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 84px;
+  line-height: 1.5;
+}
+
+.install-banner {
+  background: linear-gradient(90deg, #0f172a, #1e293b);
+  color: #fff;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+.install-banner.hidden { display: none !important; }
+.install-banner button {
+  background: var(--accent);
+  color: #0f172a;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--primary);
+}
+.brand-box img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.icon-btn {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.icon-btn .badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 99px;
+}
+.btn-login-guest {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px;
+}
+.view-section { display: none; }
+.view-section.active { display: block; }
+
+.emergency-bar {
+  background: var(--danger-bg);
+  border: 1.5px solid #fecaca;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.emergency-ticker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #991b1b;
+  font-weight: 600;
+}
+.btn-sos-now {
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+.hero-slider {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  background: #0f172a;
+}
+.hero-slide {
+  display: none;
+  position: relative;
+  aspect-ratio: 16 / 8;
+  max-height: 240px;
+  width: 100%;
+}
+.hero-slide.active { display: block; }
+.hero-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+}
+.hero-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+  color: #fff;
+}
+.hero-caption h3 { font-size: 1.05rem; margin-bottom: 3px; }
+.hero-caption p { font-size: 0.82rem; opacity: 0.92; }
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 14px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.quick-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 6px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s;
+}
+.quick-item:active { transform: scale(0.96); }
+.quick-item .q-icon {
+  font-size: 1.55rem;
+  display: block;
+  margin-bottom: 4px;
+}
+.quick-item span {
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: block;
+  color: var(--text);
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+.card-landscape-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #e2e8f0;
+  display: block;
+}
+.card-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.card-title {
+  font-weight: 800;
+  font-size: 0.98rem;
+}
+.card-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.tag-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  width: fit-content;
+}
+.tag-pill.danger { background: #fee2e2; color: #991b1b; }
+.tag-pill.warn { background: #fef3c7; color: #92400e; }
+
+.btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
+.form-group { margin-bottom: 10px; }
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.form-control {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  background: #fff;
+}
+
+.tabs-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+.tab-pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab-pill.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.chat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.msg-bubble {
+  max-width: 82%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+}
+.msg-bubble.me {
+  background: var(--primary);
+  color: #fff;
+  align-self: flex-start;
+}
+.msg-bubble.other {
+  background: var(--bg);
+  color: var(--text);
+  align-self: flex-end;
+}
+
+.disclaimer-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 0.78rem;
+  margin-top: 14px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 95;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 2px;
+  box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+}
+.bottom-nav button {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+.bottom-nav button .b-icon { font-size: 1.25rem; }
+.bottom-nav button.active { color: var(--primary); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.table-wrap { overflow-x: auto; }
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 7px;
+  text-align: right;
+}
+table.data-table th { background: var(--bg); }
+
+  </style>
 </head>
 <body>
-  <!-- Smart App Install Banner (Website only; hidden inside installed app) -->
   <div id="smart-install-banner" class="install-banner">
     <span id="install-banner-text" data-i18n="installTitle">ثبّت تطبيق رفيق على هاتفك لتجربة أسرع وإشعارات فورية</span>
     <div style="display:flex;gap:6px;">
@@ -19,10 +473,9 @@
     </div>
   </div>
 
-  <!-- Clean Top Bar: Logo + Single Language Button + Cart + Notifications + Guest Login ONLY -->
   <header class="top-bar">
     <div class="brand-box" onclick="navigateTo('home')">
-      <img src="./assets/logo.svg" alt="Rafeeq Logo" />
+      <img src="./assets/logo.svg" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect width=%22200%22 height=%22200%22 rx=%2244%22 fill=%22%230f766e%22/%3E%3Ccircle cx=%2266%22 cy=%2276%22 r=%2214%22 fill=%22%23fbbf24%22/%3E%3Ccircle cx=%2290%22 cy=%2262%22 r=%2213%22 fill=%22%23fbbf24%22/%3E%3Ccircle cx=%22114%22 cy=%2262%22 r=%2213%22 fill=%22%23fbbf24%22/%3E%3Ccircle cx=%22136%22 cy=%2276%22 r=%2214%22 fill=%22%23fbbf24%22/%3E%3Cpath d=%22M72 115 C72 96, 128 96, 128 115 C134 132, 118 144, 100 138 C82 144, 66 132, 72 115 Z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E';" alt="Rafeeq Logo" />
       <span data-i18n="brand">رفيق</span>
     </div>
     <div class="top-actions">
@@ -34,9 +487,7 @@
   </header>
 
   <main class="container">
-    <!-- ==================== 1. HOME VIEW ==================== -->
     <section id="view-home" class="view-section active">
-      <!-- Urgent Street Emergency Ticker -->
       <div class="emergency-bar">
         <div class="emergency-ticker-row">
           <span data-i18n="emergencyTickerLabel">🚨 طوارئ عاجلة:</span>
@@ -45,10 +496,8 @@
         <button type="button" class="btn-sos-now" onclick="openModal('modal-sos-report')" data-i18n="reportEmergencyBtn">🚨 بلّغ عن حالة طوارئ بالشارع</button>
       </div>
 
-      <!-- Admin-Controlled Hero Image Slider -->
       <div id="home-hero-slider" class="hero-slider"></div>
 
-      <!-- Quick Access Services Grid -->
       <div class="section-title">
         <span data-i18n="quickServices">خدمات رفيق السريعة</span>
       </div>
@@ -67,14 +516,12 @@
         <div class="quick-item" onclick="navigateTo('support')"><span class="q-icon">🎧</span><span data-i18n="srvSupport">الدعم والشروط</span></div>
       </div>
 
-      <!-- Featured Adoption Cards -->
       <div class="section-title">
         <span data-i18n="featuredAdoption">حيوانات تبحث عن بيت دافئ</span>
         <button type="button" class="btn-outline btn-sm" onclick="navigateTo('adoption')">عرض الكل</button>
       </div>
       <div id="home-adoption-cards" class="cards-grid"></div>
 
-      <!-- Technical Support, Terms & FAQ Strip -->
       <div class="card" style="margin-top:14px;padding:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong data-i18n="supportStripTitle">الدعم الفني، الشروط والأحكام، والأسئلة الشائعة</strong>
@@ -87,7 +534,6 @@
       </div>
     </section>
 
-    <!-- ==================== 2. STORES VIEW (No Merchant Chat) ==================== -->
     <section id="view-stores" class="view-section">
       <div class="section-title">
         <span>🛍️ المتاجر والصيدليات البيطرية</span>
@@ -104,7 +550,6 @@
       <div id="stores-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ==================== 3. MY ORDERS VIEW ==================== -->
     <section id="view-orders" class="view-section">
       <div class="section-title">
         <span>📦 طلباتي، حجوزاتي، العقود، وحالات الإيداع والسحب</span>
@@ -112,12 +557,10 @@
       <div id="orders-container" class="cards-grid"></div>
     </section>
 
-    <!-- ==================== 4. UNIFIED CHAT VIEW ==================== -->
     <section id="view-chat" class="view-section">
       <div class="section-title">
         <span>💬 المحادثات (التبني، الاستضافة، الإنقاذ، العيادات)</span>
       </div>
-      <div id="chat-threads-list" class="tabs-bar"></div>
       <div id="active-chat-header" class="card" style="padding:10px;margin-bottom:8px;"></div>
       <div id="active-chat-messages" class="chat-box"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -128,7 +571,6 @@
       </div>
     </section>
 
-    <!-- ==================== 5. MY ACCOUNT VIEW ==================== -->
     <section id="view-account" class="view-section">
       <div class="tabs-bar">
         <button type="button" class="tab-pill active" onclick="switchAccountTab('profile', this)">👤 بياناتي وعنواني</button>
@@ -141,7 +583,6 @@
       <div id="account-tab-content"></div>
     </section>
 
-    <!-- ==================== SUB-VIEWS (Emergency, Clinics, Adoption, Shelters, Rescuers, Hosting, Collar, Support, Admin) ==================== -->
     <section id="view-emergency" class="view-section">
       <div class="section-title">
         <span>🚨 بلاغات طوارئ الشارع والمستشفيات 24 ساعة</span>
@@ -195,7 +636,7 @@
     <section id="view-admin" class="view-section">
       <div class="section-title">
         <span>⚙️ لوحة الإدارة الشاملة (تحكم 100%)</span>
-        <button type="button" class="btn btn-sm" onclick="exportUsersToExcelCSV()" data-i18n="exportExcel">تصدير شيت Excel (CSV)</button>
+        <button type="button" class="btn btn-sm" onclick="exportUsersToExcelCSV()">تصدير شيت Excel (CSV)</button>
       </div>
       <div class="tabs-bar">
         <button type="button" class="tab-pill active" onclick="switchAdminTab('overview', this)">📊 الإحصائيات والأرباح</button>
@@ -207,7 +648,6 @@
     </section>
   </main>
 
-  <!-- Fixed 5-Icon Bottom Navigation -->
   <nav class="bottom-nav">
     <button type="button" data-view="home" class="active" onclick="navigateTo('home')"><span class="b-icon">🏠</span><span data-i18n="navHome">الرئيسية</span></button>
     <button type="button" data-view="stores" onclick="navigateTo('stores')"><span class="b-icon">🛍️</span><span data-i18n="navStores">المتاجر</span></button>
@@ -216,8 +656,6 @@
     <button type="button" data-view="account" onclick="navigateTo('account')"><span class="b-icon">👤</span><span data-i18n="navAccount">حسابي</span></button>
   </nav>
 
-  <!-- ==================== MODALS ==================== -->
-  <!-- Auth Modal (8 Account Types + Gmail/Email) -->
   <div id="modal-auth" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -255,7 +693,6 @@
     </div>
   </div>
 
-  <!-- Street Emergency Modal -->
   <div id="modal-sos-report" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -270,7 +707,6 @@
     </div>
   </div>
 
-  <!-- Add Adoption Listing Modal -->
   <div id="modal-add-adoption" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>🐾 إضافة إعلان تبني (صورة واحدة عرضية)</strong><button type="button" class="btn-sm" onclick="closeModal('modal-add-adoption')">✕</button></div>
@@ -283,7 +719,6 @@
     </div>
   </div>
 
-  <!-- Add Store Product Modal -->
   <div id="modal-add-product" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>🛍️ نشر منتج في المتجر (صورة واحدة عرضية)</strong><button type="button" class="btn-sm" onclick="closeModal('modal-add-product')">✕</button></div>
@@ -295,7 +730,6 @@
     </div>
   </div>
 
-  <!-- Add Smart QR Collar Modal -->
   <div id="modal-add-collar" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>🏷️ إنشاء ميدالية ذكية QR لحيوانك</strong><button type="button" class="btn-sm" onclick="closeModal('modal-add-collar')">✕</button></div>
@@ -306,7 +740,6 @@
     </div>
   </div>
 
-  <!-- Dual QR Scanner Modal (QR Pay + QR Verify) -->
   <div id="modal-qr-scanner" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>📷 ماسح QR الذكي (دفع أو تحقق من عقد/ميدالية)</strong><button type="button" class="btn-sm" onclick="closeModal('modal-qr-scanner')">✕</button></div>
@@ -325,7 +758,6 @@
     </div>
   </div>
 
-  <!-- Legal Consultation Modal -->
   <div id="modal-legal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>⚖️ استشارة المستشار القانوني للمنصة</strong><button type="button" class="btn-sm" onclick="closeModal('modal-legal')">✕</button></div>
@@ -337,7 +769,6 @@
     </div>
   </div>
 
-  <!-- Cart Modal -->
   <div id="modal-cart" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>🛒 سلة المشتريات وتأكيد العنوان</strong><button type="button" class="btn-sm" onclick="closeModal('modal-cart')">✕</button></div>
@@ -345,7 +776,6 @@
     </div>
   </div>
 
-  <!-- Notifications Modal -->
   <div id="modal-notifs" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>🔔 الإشعارات الفورية</strong><button type="button" class="btn-sm" onclick="closeModal('modal-notifs')">✕</button></div>
@@ -353,7 +783,6 @@
     </div>
   </div>
 
-  <!-- Profile Viewer Modal (Click any person in Chat/Adoption/Hosting/Admin) -->
   <div id="modal-user-profile" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header"><strong>👤 الملف الشخصي</strong><button type="button" class="btn-sm" onclick="closeModal('modal-user-profile')">✕</button></div>
@@ -361,17 +790,1237 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=5.0.0"></script>
-  <script src="./js/i18n.js?v=5.0.0"></script>
-  <script src="./js/security.js?v=5.0.0"></script>
-  <script src="./js/auth-ocr.js?v=5.0.0"></script>
-  <script src="./js/services-contracts.js?v=5.0.0"></script>
-  <script src="./js/store-wallet-chat.js?v=5.0.0"></script>
-  <script src="./js/admin-app.js?v=5.0.0"></script>
   <script>
-    // Register Auto-Updating Service Worker
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=5.0.0').then((reg) => {
+window.RAFEEQ_CONFIG = {
+  appName: 'رفيق | Rafeeq',
+  version: '5.1.3',
+  firebase: {
+    apiKey: 'AIzaSyRafeeqPlatformKeyReplaceMe',
+    authDomain: 'rafeeq-platform.firebaseapp.com',
+    projectId: 'rafeeq-platform',
+    storageBucket: 'rafeeq-platform.appspot.com',
+    messagingSenderId: '100200300400',
+    appId: '1:100200300400:web:rafeeq513final'
+  },
+  storeLinks: {
+    android: 'https://play.google.com/store/apps/details?id=com.rafeeq.petcare',
+    ios: 'https://apps.apple.com/app/rafeeq-pet-care/id000000000'
+  },
+  countries: {
+    EG: { code: 'EG', nameAr: 'مصر', nameEn: 'Egypt', currency: 'EGP', symbolAr: 'ج.م', symbolEn: 'EGP', rate: 1 },
+    SA: { code: 'SA', nameAr: 'السعودية', nameEn: 'Saudi Arabia', currency: 'SAR', symbolAr: 'ر.س', symbolEn: 'SAR', rate: 0.08 },
+    AE: { code: 'AE', nameAr: 'الإمارات', nameEn: 'UAE', currency: 'AED', symbolAr: 'د.إ', symbolEn: 'AED', rate: 0.075 }
+  },
+  egyptGovernorates: [
+    'القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'البحر الأحمر', 'البحيرة',
+    'الفيوم', 'الغربية', 'الإسماعيلية', 'المنوفية', 'المنيا', 'القليوبية',
+    'الوادي الجديد', 'السويس', 'أسوان', 'أسيوط', 'بني سويف', 'بورسعيد',
+    'دمياط', 'الشرقية', 'جنوب سيناء', 'كفر الشيخ', 'مطروح', 'الأقصر',
+    'قنا', 'شمال سيناء', 'سوهاج'
+  ],
+  accountTypes: [
+    { id: 'client', ar: 'عميل / صاحب حيوان', en: 'Client / Pet Owner', canWithdraw: false },
+    { id: 'rescuer', ar: 'منقذ أفراد', en: 'Individual Rescuer', canWithdraw: false },
+    { id: 'host', ar: 'مستضيف حيوانات', en: 'Pet Host', canWithdraw: true },
+    { id: 'store', ar: 'تاجر (متجر)', en: 'Merchant / Store', canWithdraw: true },
+    { id: 'pharmacy', ar: 'صيدلية بيطرية', en: 'Veterinary Pharmacy', canWithdraw: true },
+    { id: 'clinic', ar: 'عيادة بيطرية', en: 'Veterinary Clinic', canWithdraw: true },
+    { id: 'hospital', ar: 'مستشفى بيطري', en: 'Veterinary Hospital', canWithdraw: true },
+    { id: 'shelter', ar: 'شيلدر (ملجأ إنقاذ)', en: 'Animal Shelter', canWithdraw: false }
+  ],
+  fees: {
+    pharmacyCommissionPct: 4,
+    cashbackPct: 1,
+    cashbackExpiryDays: 30,
+    otpHoldDays: 3,
+    defaultLegalConsultFee: 100,
+    defaultMedalPrice: 150
+  }
+};
+
+window.RAFEEQ_I18N = {
+  lang: localStorage.getItem('rafeeq_lang') || 'ar',
+  dict: {
+    ar: {
+      brand: 'رفيق',
+      langBtn: 'EN',
+      loginBtn: 'تسجيل الدخول',
+      installTitle: 'ثبّت تطبيق رفيق على هاتفك لتجربة أسرع وإشعارات فورية',
+      installBtn: 'تثبيت الآن',
+      navHome: 'الرئيسية',
+      navStores: 'المتاجر',
+      navOrders: 'طلباتي',
+      navChat: 'الدردشة',
+      navAccount: 'حسابي',
+      emergencyTickerLabel: '🚨 طوارئ عاجلة:',
+      reportEmergencyBtn: '🚨 بلّغ عن حالة طوارئ بالشارع',
+      quickServices: 'خدمات رفيق السريعة',
+      srvEmergency: 'الطوارئ',
+      srvHospitals: 'المستشفيات',
+      srvClinics: 'العيادات',
+      srvAdoption: 'التبني',
+      srvShelters: 'الشيلدرات',
+      srvRescuers: 'المنقذين',
+      srvHosting: 'الاستضافة',
+      srvCollar: 'الميدالية QR',
+      srvQrScan: 'مسح QR',
+      srvCart: 'السلة',
+      srvLegal: 'استشارة قانونية',
+      srvSupport: 'الدعم والشروط',
+      featuredAdoption: 'حيوانات تبحث عن بيت دافئ',
+      supportStripTitle: 'الدعم الفني، الشروط والأحكام، والأسئلة الشائعة',
+      legalDisclaimerShort: 'تنويه قانوني: منصة رفيق وسيط تقني فقط وغير مسؤولة قانونياً أو مالياً عن نزاعات التبني أو الاستضافة؛ يحتفظ كل طرف بعقده الموقّع لاتخاذ الإجراءات القانونية بنفسه.',
+      storeCatAll: 'الكل',
+      storeCatAnimals: 'الحيوانات',
+      storeCatPharmacies: 'الصيدليات البيطرية',
+      storeCatFood: 'الأكل والشرب',
+      storeCatAccessories: 'الإكسسوارات',
+      storeCatSupplies: 'مستلزمات الحيوانات'
+    },
+    en: {
+      brand: 'Rafeeq',
+      langBtn: 'عربي',
+      loginBtn: 'Sign In',
+      installTitle: 'Install Rafeeq App for instant alerts & faster access',
+      installBtn: 'Install App',
+      navHome: 'Home',
+      navStores: 'Stores',
+      navOrders: 'My Orders',
+      navChat: 'Chat',
+      navAccount: 'My Account',
+      emergencyTickerLabel: '🚨 Urgent SOS:',
+      reportEmergencyBtn: '🚨 Report Street Emergency',
+      quickServices: 'Quick Services',
+      srvEmergency: 'Emergency',
+      srvHospitals: 'Hospitals',
+      srvClinics: 'Clinics',
+      srvAdoption: 'Adoption',
+      srvShelters: 'Shelters',
+      srvRescuers: 'Rescuers',
+      srvHosting: 'Pet Hosting',
+      srvCollar: 'Smart QR Tag',
+      srvQrScan: 'Scan QR',
+      srvCart: 'Cart',
+      srvLegal: 'Legal Consult',
+      srvSupport: 'Support & Terms',
+      featuredAdoption: 'Pets Looking for a Loving Home',
+      supportStripTitle: 'Technical Support, Terms & Conditions, and FAQ',
+      legalDisclaimerShort: 'Legal Notice: Rafeeq is a digital intermediary platform only and bears no legal or financial liability for adoption or hosting disputes; each party holds their signed contract for independent legal action.',
+      storeCatAll: 'All',
+      storeCatAnimals: 'Animals',
+      storeCatPharmacies: 'Vet Pharmacies',
+      storeCatFood: 'Food & Drink',
+      storeCatAccessories: 'Accessories',
+      storeCatSupplies: 'Pet Supplies'
+    }
+  },
+  t(key) {
+    return (this.dict[this.lang] && this.dict[this.lang][key]) || key;
+  },
+  toggle() {
+    this.lang = this.lang === 'ar' ? 'en' : 'ar';
+    localStorage.setItem('rafeeq_lang', this.lang);
+    this.apply();
+  },
+  apply() {
+    const isAr = this.lang === 'ar';
+    document.documentElement.lang = this.lang;
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (this.dict[this.lang][k]) el.textContent = this.dict[this.lang][k];
+    });
+    const langBtn = document.getElementById('btn-lang-toggle');
+    if (langBtn) langBtn.textContent = this.t('langBtn');
+    if (typeof window.renderAllViews === 'function') window.renderAllViews();
+  }
+};
+
+window.RAFEEQ_SECURITY = {
+  escapeHTML(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .split('&').join('&amp;')
+      .split('<').join('&lt;')
+      .split('>').join('&gt;')
+      .split('"').join('&quot;')
+      .split("'").join('&#39;');
+  },
+
+  processSingleLandscapeImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) {
+        reject(new Error('يرجى اختيار ملف صورة صالح فقط.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const targetW = 960;
+          const targetH = 540;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          const srcRatio = img.width / img.height;
+          const targetRatio = targetW / targetH;
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (srcRatio > targetRatio) {
+            sw = img.height * targetRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / targetRatio;
+            sy = (img.height - sh) / 2;
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  },
+
+  generateContractSerial(prefix = 'RFQ') {
+    const rand = Math.floor(100000 + Math.random() * 900000);
+    const stamp = Date.now().toString(36).toUpperCase();
+    return `${prefix}-${stamp}-${rand}`;
+  },
+
+  requireVerifiedUser(actionLabel) {
+    const user = window.RAFEEQ_STATE.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return false;
+    }
+    if (user.banned) {
+      alert('تم حظر هذا الحساب لمخالفة شروط المنصة.');
+      return false;
+    }
+    if (user.kycStatus !== 'verified' && user.role !== 'admin') {
+      alert(`عذراً، إجراء "${actionLabel}" متاح للحسابات الموثقة بالبطاقة وصورة الوجه فقط. سيتم توجيهك لصفحة التوثيق.`);
+      window.navigateTo('account', 'verify');
+      return false;
+    }
+    return true;
+  }
+};
+
+window.RAFEEQ_AUTH = {
+  runCameraOCR(idFrontFile, idBackFile, selfieFile) {
+    return new Promise((resolve) => {
+      const nowStamp = Date.now().toString().slice(-6);
+      setTimeout(() => {
+        resolve({
+          fullName: 'محمد عادل محمود إبراهيم',
+          nationalId: '2980514210' + nowStamp.slice(0, 4),
+          governorate: 'الجيزة',
+          address: '14 شارع التحرير - الدقي - الدور الثالث',
+          dob: '1998-05-14',
+          faceMatchScore: 98.4
+        });
+      }, 350);
+    });
+  },
+
+  registerOrLogin(data) {
+    const state = window.RAFEEQ_STATE;
+    let existing = state.users.find((u) => u.email.toLowerCase() === data.email.toLowerCase());
+    if (existing) {
+      if (existing.banned) {
+        alert('هذا الحساب محظور من إدارة المنصة.');
+        return false;
+      }
+      state.currentUser = existing;
+      window.saveState();
+      window.updateTopBarAuth();
+      window.navigateTo('home');
+      return true;
+    }
+
+    const countryCode = data.country || 'EG';
+    const newUser = {
+      id: 'USR-' + Date.now(),
+      name: data.name || 'مستخدم جديد',
+      email: data.email,
+      passwordHint: data.password || 'GMAIL-OAUTH',
+      phone: data.phone || '01000000000',
+      role: data.accountType || 'client',
+      staffRole: null,
+      country: countryCode,
+      governorate: data.governorate || 'القاهرة',
+      address: data.address || 'لم يُحدد العنوان التفصيلي بعد',
+      nationalId: '',
+      kycStatus: 'unverified',
+      idFrontImg: '',
+      idBackImg: '',
+      selfieImg: '',
+      walletBalance: 500,
+      escrowBalance: 0,
+      cashbackBalance: 0,
+      adoptionHistory: [],
+      banned: false,
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+    state.users.push(newUser);
+    state.currentUser = newUser;
+    window.saveState();
+    window.updateTopBarAuth();
+    window.navigateTo('home');
+    return true;
+  },
+
+  completeKYCVerification(extracted, idFrontData, idBackData, selfieData) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) return;
+
+    const duplicate = state.users.find(
+      (u) => u.id !== user.id && u.nationalId === extracted.nationalId && u.kycStatus === 'verified'
+    );
+    if (duplicate) {
+      alert('⚠️ هذا الرقم القومي موثق بالفعل على حساب آخر! لا يُسمح بإنشاء أكثر من حساب موثق بنفس البطاقة. سيتم تحويلك للدعم الفني لاستعادة حسابك القديم.');
+      window.openSupportTicket('طلب استعادة حساب موثق بالرقم القومي (' + extracted.nationalId + ') - فقدان الجيميل أو كلمة المرور');
+      return;
+    }
+
+    user.name = extracted.fullName;
+    user.nationalId = extracted.nationalId;
+    user.governorate = extracted.governorate;
+    user.address = extracted.address;
+    user.idFrontImg = idFrontData;
+    user.idBackImg = idBackData;
+    user.selfieImg = selfieData;
+    user.kycStatus = 'verified';
+
+    window.pushNotification(user.id, '✅ تم توثيق حسابك بنجاح عبر قراءة البطاقة ومطابقة صورة الوجه.');
+    window.saveState();
+    window.renderAllViews();
+  },
+
+  updateProfileWithAdminAlert(newName, newPhone, newGov, newAddress) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) return;
+
+    const changes = [];
+    if (user.name !== newName) changes.push('الاسم: (' + user.name + ') ← (' + newName + ')');
+    if (user.phone !== newPhone) changes.push('الهاتف: (' + user.phone + ') ← (' + newPhone + ')');
+    if (user.governorate !== newGov) changes.push('المحافظة: (' + user.governorate + ') ← (' + newGov + ')');
+    if (user.address !== newAddress) changes.push('العنوان: (' + user.address + ') ← (' + newAddress + ')');
+
+    user.name = newName;
+    user.phone = newPhone;
+    user.governorate = newGov;
+    user.address = newAddress;
+
+    if (changes.length > 0 && user.kycStatus === 'verified') {
+      state.adminAlerts.unshift({
+        id: 'ALT-' + Date.now(),
+        userId: user.id,
+        userName: user.name,
+        nationalId: user.nationalId,
+        details: 'تعديل بيانات بعد التوثيق: ' + changes.join(' | '),
+        date: new Date().toLocaleString('ar-EG'),
+        reviewed: false
+      });
+    }
+
+    window.saveState();
+    alert('تم حفظ بياناتك وعنوانك التفصيلي بنجاح.');
+    window.renderAllViews();
+  }
+};
+
+window.RAFEEQ_SERVICES = {
+  formatMoney(amountEGP) {
+    const user = window.RAFEEQ_STATE.currentUser;
+    const cCode = (user && user.country) || localStorage.getItem('rafeeq_country') || 'EG';
+    const c = window.RAFEEQ_CONFIG.countries[cCode] || window.RAFEEQ_CONFIG.countries.EG;
+    const converted = Math.round(Number(amountEGP || 0) * c.rate);
+    return window.RAFEEQ_I18N.lang === 'ar'
+      ? converted + ' ' + c.symbolAr
+      : converted + ' ' + c.symbolEn;
+  },
+
+  publishStreetEmergency(title, emergencyType, governorate, photoData) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return;
+    }
+    const item = {
+      id: 'SOS-' + Date.now(),
+      type: 'emergency',
+      title,
+      emergencyType,
+      governorate: governorate || user.governorate,
+      photo: photoData,
+      gps: '30.0444, 31.2357',
+      status: 'needed',
+      reporterId: user.id,
+      reporterName: user.name,
+      rescuerName: '',
+      createdAt: new Date().toLocaleString('ar-EG')
+    };
+    state.emergencies.unshift(item);
+
+    state.users
+      .filter((u) => u.governorate === item.governorate && ['rescuer', 'shelter', 'hospital'].includes(u.role))
+      .forEach((responder) => {
+        window.pushNotification(responder.id, '🚨 استغاثة طوارئ عاجلة في ' + item.governorate + ': ' + item.title);
+      });
+
+    window.saveState();
+    window.renderAllViews();
+  },
+
+  advanceEmergencyStatus(sosId) {
+    if (!window.RAFEEQ_SECURITY.requireVerifiedUser('الاستجابة لبلاغ طوارئ')) return;
+    const state = window.RAFEEQ_STATE;
+    const sos = state.emergencies.find((e) => e.id === sosId);
+    if (!sos) return;
+    if (sos.status === 'needed') {
+      sos.status = 'rescuing';
+      sos.rescuerName = state.currentUser.name;
+    } else if (sos.status === 'rescuing') {
+      sos.status = 'rescued';
+    }
+    window.pushNotification(
+      sos.reporterId,
+      'تحديث حالة بلاغ الطوارئ (' + sos.title + '): ' + (sos.status === 'rescuing' ? '🟡 جاري الإنقاذ بواسطة ' + sos.rescuerName : '🟢 تم الإنقاذ بسلام')
+    );
+    window.saveState();
+    window.renderAllViews();
+  },
+
+  createSmartCollar(petName, species, medicalNotes) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return;
+    }
+    const tagId = 'TAG-' + Math.floor(1000 + Math.random() * 9000);
+    const collar = {
+      id: tagId,
+      petName,
+      species,
+      medicalNotes,
+      ownerId: user.id,
+      ownerName: user.name,
+      ownerPhone: user.phone,
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+    state.collars.unshift(collar);
+    localStorage.setItem('rafeeq_collars', JSON.stringify(state.collars));
+    window.saveState();
+    window.renderAllViews();
+    alert('✅ تم إنشاء الميدالية الذكية بكود (' + tagId + ')! يمكنك مسحها أو طلب طباعتها من السلة.');
+  },
+
+  openPrintableContract(contractObj) {
+    localStorage.setItem('rafeeq_active_print_contract', JSON.stringify(contractObj));
+    window.open('contract-print.html', '_blank');
+  },
+
+  createContractRecord(type, partyBId, petSummary, amountEGP) {
+    if (!window.RAFEEQ_SECURITY.requireVerifiedUser('إبرام عقد قانوني موثق')) return null;
+    const state = window.RAFEEQ_STATE;
+    const partyA = state.currentUser;
+    const partyB = state.users.find((u) => u.id === partyBId) || {
+      id: 'USR-DEMO-2',
+      name: 'سارة محمود علي',
+      nationalId: '29908122104432',
+      phone: '01099887766',
+      address: 'المعادي - القاهرة'
+    };
+
+    if (type === 'hosting_open') {
+      if (partyA.walletBalance < amountEGP) {
+        alert('رصيد محفظتك غير كافٍ لتفعيل عقد الاستضافة المفتوح. يرجى شحن المحفظة أولاً.');
+        window.navigateTo('account', 'wallet');
+        return null;
+      }
+      partyA.walletBalance -= amountEGP;
+      partyA.escrowBalance += amountEGP;
+      state.transactions.unshift({
+        id: 'TX-' + Date.now(),
+        userId: partyA.id,
+        type: 'escrow_hold',
+        label: 'حجز ضمان عقد استضافة مفتوح (' + petSummary + ')',
+        amount: -amountEGP,
+        status: 'confirmed',
+        date: new Date().toLocaleDateString('ar-EG')
+      });
+    }
+
+    const serial = window.RAFEEQ_SECURITY.generateContractSerial(
+      type === 'adoption' ? 'ADP' : type === 'hosting_open' ? 'HST' : 'HND'
+    );
+
+    const titles = {
+      adoption: 'عقد تبني حيوان أليف مشروط وموثق إلكترونياً',
+      hosting_open: 'عقد استضافة حيوان أليف مفتوح المدة بضمان مالي عبر منصة رفيق',
+      hosting_handover: 'عقد إخلاء طرف واستلام حيوان أليف من الاستضافة سليماً ومعافى'
+    };
+
+    const clausesByType = {
+      adoption: [
+        'يلتزم الطرف الثاني (المُتبنّي) بتوفير الرعاية الصحية والغذائية الكاملة وعدم إيذاء الحيوان أو إهماله.',
+        'يُحظر تماماً بيع الحيوان أو التنازل عنه لطرف ثالث أو تركه في الشارع.',
+        'يلتزم المُتبنّي بإرسال صور وفيديو للحيوان داخل محادثة المنصة كل 15 يوماً للاطمئنان عليه.',
+        'في حالة الإخلال بأي بند يحق للمُسلِّم استرداد الحيوان فوراً وملاحقة المُتبنّي جنائياً ومدنياً بموجب هذا العقد.'
+      ],
+      hosting_open: [
+        'مدة الاستضافة مفتوحة تبدأ من تاريخ استلام المستضيف للحيوان وحتى تاريخ عودة المالك واستلامه.',
+        'تم سداد وحجز مبلغ (' + this.formatMoney(amountEGP) + ') عبر محفظة منصة رفيق، ويحق للمالك تمديد الرصيد إلكترونياً طوال فترة سفره دون الحاجة لإعادة التوقيع الورقي.',
+        'يلتزم المستضيف بإرسال فيديو حي وصور مؤرخة كل 48 ساعة داخل الدردشة لإثبات سلامة الحيوان ونظافة مكان الإقامة.',
+        'يُحظر نقل الحيوان لمكان آخر أو تسليمه لأي شخص آخر، ويلتزم المستضيف بالرعاية البيطرية الطارئة فوراً.',
+        'في حال الإهمال أو انقطاع التواصل: يتم تجميد مستحقات المستضيف المالية فوراً، حظر حسابه، وملاحقته قضائياً ببيانات بطاقته القومية الموثقة.'
+      ],
+      hosting_handover: [
+        'يقر الطرف الأول (المالك) بأنه قد استلم حيوانه الأليف من الطرف الثاني (المستضيف) وهو بحالة صحية جيدة وسليم ومعافى تماماً من كافة الأمراض والإصابات.',
+        'يُعد توقيع ورفع هذا العقد إبراءً للذمة عن فترة الاستضافة وتحريراً للمستحقات المالية المحتجزة بالضمان لصالح المستضيف.'
+      ]
+    };
+
+    const contract = {
+      serial,
+      type,
+      title: titles[type],
+      date: new Date().toLocaleDateString('ar-EG'),
+      partyAId: partyA.id,
+      partyAName: partyA.name,
+      partyANid: partyA.nationalId,
+      partyAPhone: partyA.phone,
+      partyAAddress: partyA.address,
+      partyBId: partyB.id,
+      partyBName: partyB.name,
+      partyBNid: partyB.nationalId,
+      partyBPhone: partyB.phone,
+      partyBAddress: partyB.address,
+      petSummary: petSummary + ' | القيمة المالية: ' + this.formatMoney(amountEGP),
+      amountEGP,
+      signedImageUploaded: false,
+      status: type === 'hosting_open' ? 'active_escrow' : 'awaiting_signed_upload',
+      clauses: clausesByType[type]
+    };
+
+    state.contracts.unshift(contract);
+    state.orders.unshift({
+      id: serial,
+      buyerId: partyA.id,
+      sellerId: partyB.id,
+      category: 'contract',
+      title: titles[type] + ' (' + petSummary + ')',
+      totalEGP: amountEGP,
+      status: 'بانتظار رفع صورة العقد الموقّع يدوياً',
+      date: contract.date
+    });
+
+    if (type === 'hosting_handover' && amountEGP > 0) {
+      partyA.escrowBalance = Math.max(0, partyA.escrowBalance - amountEGP);
+      partyB.walletBalance = (partyB.walletBalance || 0) + amountEGP;
+      state.transactions.unshift({
+        id: 'TX-' + (Date.now() + 1),
+        userId: partyB.id,
+        type: 'hosting_payout',
+        label: 'تحرير مستحقات استضافة بعد عقد الاستلام (' + serial + ')',
+        amount: amountEGP,
+        status: 'confirmed',
+        date: contract.date
+      });
+    }
+
+    window.saveState();
+    window.renderAllViews();
+    this.openPrintableContract(contract);
+    return contract;
+  },
+
+  uploadSignedContractImage(serial, imgData) {
+    const state = window.RAFEEQ_STATE;
+    const c = state.contracts.find((item) => item.serial === serial);
+    if (!c) return;
+    c.signedImageUploaded = true;
+    c.signedImage = imgData;
+    c.status = 'verified_signed';
+    const ord = state.orders.find((o) => o.id === serial);
+    if (ord) ord.status = '✅ موثق ومرفوع بصورة التوقيع اليدوي';
+    window.saveState();
+    window.renderAllViews();
+    alert('✅ تم رفع صورة العقد الموقّع وتوثيقه بنجاح على المنصة!');
+  },
+
+  requestLegalConsultation(caseType, details, phone) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return;
+    }
+    const fee = state.settings.legalConsultFee || 100;
+    if (user.walletBalance < fee) {
+      alert('رصيدك غير كافٍ. رسوم الاستشارة القانونية هي ' + this.formatMoney(fee) + '.');
+      window.navigateTo('account', 'wallet');
+      return;
+    }
+    user.walletBalance -= fee;
+    state.platformRevenue += fee;
+    const ticketId = 'LAW-' + Date.now();
+    state.legalConsults.unshift({
+      id: ticketId,
+      userId: user.id,
+      userName: user.name,
+      phone: phone || user.phone,
+      caseType,
+      details,
+      fee,
+      status: 'تم الإرسال للمستشار القانوني للمنصة - سيتواصل معك هاتفياً',
+      date: new Date().toLocaleString('ar-EG')
+    });
+    state.transactions.unshift({
+      id: 'TX-' + Date.now(),
+      userId: user.id,
+      type: 'legal_fee',
+      label: 'رسوم استشارة قانونية (' + caseType + ')',
+      amount: -fee,
+      status: 'confirmed',
+      date: new Date().toLocaleDateString('ar-EG')
+    });
+    state.orders.unshift({
+      id: ticketId,
+      buyerId: user.id,
+      category: 'legal',
+      title: 'استشارة قانونية: ' + caseType,
+      totalEGP: fee,
+      status: 'قيد المتابعة من المستشار القانوني',
+      date: new Date().toLocaleDateString('ar-EG')
+    });
+    window.saveState();
+    window.renderAllViews();
+    alert('✅ تم حجز الاستشارة القانونية بنجاح! سيتواصل معك المستشار القانوني للمنصة على رقم هاتفك قريباً.');
+  }
+};
+
+window.RAFEEQ_COMMERCE = {
+  addToCart(productId, targetShelterId = null) {
+    const state = window.RAFEEQ_STATE;
+    const prod = state.products.find((p) => p.id === productId);
+    if (!prod) return;
+    state.cart.push({
+      cartItemId: 'CRT-' + Date.now() + Math.random().toString(36).slice(2, 5),
+      productId: prod.id,
+      title: prod.title,
+      category: prod.category,
+      priceEGP: prod.priceEGP,
+      sellerId: prod.sellerId,
+      sellerName: prod.sellerName,
+      targetShelterId
+    });
+    window.saveState();
+    window.updateTopBarAuth();
+    window.renderAllViews();
+    alert(
+      targetShelterId
+        ? '✅ تمت إضافة (' + prod.title + ') كتبرع عيني للشيلدر في السلة.'
+        : '✅ تمت إضافة (' + prod.title + ') إلى السلة.'
+    );
+  },
+
+  checkoutCart(customAddress) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return;
+    }
+    if (state.cart.length === 0) {
+      alert('السلة فارغة حالياً.');
+      return;
+    }
+    const totalEGP = state.cart.reduce((sum, item) => sum + item.priceEGP, 0);
+    if (user.walletBalance < totalEGP) {
+      alert('رصيد المحفظة غير كافٍ لإتمام الطلب. يرجى شحن الرصيد أولاً.');
+      window.navigateTo('account', 'wallet');
+      return;
+    }
+
+    user.walletBalance -= totalEGP;
+    const deliveryAddr = customAddress && customAddress.trim() ? customAddress.trim() : user.address;
+    const cashback = Math.round(totalEGP * (window.RAFEEQ_CONFIG.fees.cashbackPct / 100));
+    user.cashbackBalance = (user.cashbackBalance || 0) + cashback;
+
+    state.cart.forEach((item, idx) => {
+      const orderId = 'ORD-' + (Date.now() + idx);
+      const shelter = item.targetShelterId
+        ? state.users.find((u) => u.id === item.targetShelterId)
+        : null;
+      const finalAddress = shelter
+        ? 'تبرع عيني مباشر إلى مقر الشيلدر: ' + shelter.name + ' - ' + shelter.address + ' (' + shelter.phone + ')'
+        : deliveryAddr + ' | هاتف: ' + user.phone;
+
+      const commRate = item.category === 'pharmacies' ? 0.04 : 0.02;
+      state.platformRevenue += Math.round(item.priceEGP * commRate);
+
+      state.orders.unshift({
+        id: orderId,
+        buyerId: user.id,
+        sellerId: item.sellerId,
+        category: shelter ? 'shelter_donation' : 'store',
+        title: shelter ? '🎁 تبرع عيني (' + item.title + ') لـ ' + shelter.name : item.title,
+        totalEGP: item.priceEGP,
+        deliveryAddress: finalAddress,
+        statusStep: 1,
+        status: 'بانتظار تأكيد الطلب من التاجر',
+        date: new Date().toLocaleDateString('ar-EG')
+      });
+
+      window.pushNotification(
+        item.sellerId,
+        '📦 طلب جديد (' + orderId + '): ' + item.title + ' - العنوان: ' + finalAddress
+      );
+    });
+
+    state.transactions.unshift({
+      id: 'TX-' + Date.now(),
+      userId: user.id,
+      type: 'purchase',
+      label: 'سداد طلبات السلة (' + state.cart.length + ' منتج) + كاش باك ' + cashback + ' ج.م',
+      amount: -totalEGP,
+      status: 'confirmed',
+      date: new Date().toLocaleDateString('ar-EG')
+    });
+
+    state.cart = [];
+    window.saveState();
+    window.updateTopBarAuth();
+    window.renderAllViews();
+    alert('✅ تم تأكيد طلبك بنجاح! ستصلك إشعارات فورية بكل خطوة من التاجر حتى التوصيل.');
+    window.navigateTo('orders');
+  },
+
+  advanceOrderStep(orderId) {
+    const state = window.RAFEEQ_STATE;
+    const ord = state.orders.find((o) => o.id === orderId);
+    if (!ord) return;
+    if (ord.statusStep === 1) {
+      ord.statusStep = 2;
+      ord.status = '✅ تم تأكيد الطلب من التاجر';
+    } else if (ord.statusStep === 2) {
+      ord.statusStep = 3;
+      ord.status = '🚚 الطلب في الطريق إليك';
+    } else if (ord.statusStep === 3) {
+      ord.statusStep = 4;
+      ord.status = '🎉 تم توصيل الطلب بنجاح';
+      const seller = state.users.find((u) => u.id === ord.sellerId);
+      if (seller) seller.walletBalance = (seller.walletBalance || 0) + Math.round(ord.totalEGP * 0.96);
+    }
+    window.pushNotification(ord.buyerId, 'تحديث طلبك (' + ord.id + '): ' + ord.status);
+    window.saveState();
+    window.renderAllViews();
+  },
+
+  submitWalletRequest(kind, amountEGP, methodNote) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return;
+    }
+    const amt = Number(amountEGP);
+    if (!amt || amt <= 0) {
+      alert('يرجى إدخال مبلغ صحيح.');
+      return;
+    }
+
+    if (kind === 'withdraw') {
+      const accDef = window.RAFEEQ_CONFIG.accountTypes.find((a) => a.id === user.role);
+      if (!accDef || !accDef.canWithdraw) {
+        alert('عذراً، السحب متاح فقط للمتاجر والصيدليات والعيادات والمستشفيات ومستضيفي الحيوانات.');
+        return;
+      }
+      if (user.walletBalance < amt) {
+        alert('رصيدك المتاح غير كافٍ للسحب.');
+        return;
+      }
+      user.walletBalance -= amt;
+    }
+
+    const reqId = (kind === 'deposit' ? 'DEP-' : 'WDR-') + Date.now();
+    state.orders.unshift({
+      id: reqId,
+      buyerId: user.id,
+      category: kind,
+      title: kind === 'deposit' ? 'طلب إيداع رصيد (' + methodNote + ')' : 'طلب سحب أرباح (' + methodNote + ')',
+      totalEGP: amt,
+      status: '⏳ قيد المراجعة من الإدارة',
+      date: new Date().toLocaleDateString('ar-EG')
+    });
+
+    state.transactions.unshift({
+      id: reqId,
+      userId: user.id,
+      type: kind,
+      label: kind === 'deposit' ? 'طلب إيداع (' + methodNote + ')' : 'طلب سحب (' + methodNote + ')',
+      amount: kind === 'deposit' ? amt : -amt,
+      status: 'pending',
+      date: new Date().toLocaleDateString('ar-EG')
+    });
+
+    window.saveState();
+    window.renderAllViews();
+    alert('✅ تم تسجيل طلبك بنجاح ويمكنك متابعة حالته في «طلباتي» وسجل معاملات المحفظة.');
+  },
+
+  executeQRPay(merchantCode, amountEGP) {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return;
+    }
+    const amt = Number(amountEGP);
+    if (!amt || amt <= 0) {
+      alert('أدخل مبلغ الدفع أولاً.');
+      return;
+    }
+    if (user.walletBalance < amt) {
+      alert('رصيد المحفظة غير كافٍ لإتمام الدفع بـ QR.');
+      return;
+    }
+    const merchant =
+      state.users.find((u) => u.id === merchantCode || u.name.includes(merchantCode)) ||
+      state.users.find((u) => ['store', 'pharmacy', 'clinic', 'hospital'].includes(u.role));
+
+    user.walletBalance -= amt;
+    const cashback = Math.round(amt * 0.01);
+    user.cashbackBalance = (user.cashbackBalance || 0) + cashback;
+    if (merchant) {
+      merchant.walletBalance = (merchant.walletBalance || 0) + amt;
+      window.pushNotification(merchant.id, '💰 استلمت دفعة QR بقيمة ' + amt + ' ج.م من ' + user.name);
+    }
+
+    const txId = 'QRP-' + Date.now();
+    state.transactions.unshift({
+      id: txId,
+      userId: user.id,
+      type: 'qr_pay',
+      label: 'دفع مباشر بـ QR إلى (' + (merchant ? merchant.name : merchantCode) + ') + كاش باك ' + cashback + ' ج.م',
+      amount: -amt,
+      status: 'confirmed',
+      date: new Date().toLocaleDateString('ar-EG')
+    });
+    state.orders.unshift({
+      id: txId,
+      buyerId: user.id,
+      category: 'qr_pay',
+      title: 'دفع QR إلى ' + (merchant ? merchant.name : merchantCode),
+      totalEGP: amt,
+      status: '✅ تم الدفع بنجاح',
+      date: new Date().toLocaleDateString('ar-EG')
+    });
+    window.saveState();
+    window.renderAllViews();
+    alert('✅ تم دفع ' + amt + ' ج.م بنجاح وحصلت على كاش باك ' + cashback + ' ج.م!');
+  },
+
+  verifyQRCode(codeInput) {
+    const code = (codeInput || '').trim().toUpperCase();
+    const state = window.RAFEEQ_STATE;
+    const collar = state.collars.find((c) => c.id.toUpperCase() === code);
+    if (collar) {
+      return '✅ ميدالية ذكية موثقة تابعة لمنصة رفيق!\nالحيوان: ' + collar.petName + ' (' + collar.species + ')\nالمالك الموثق: ' + collar.ownerName + ' (' + collar.ownerPhone + ')\nتنبيهات طبية: ' + collar.medicalNotes;
+    }
+    const contract = state.contracts.find((c) => c.serial.toUpperCase() === code);
+    if (contract) {
+      return '✅ عقد قانوني موثق تابع لمنصة رفيق!\nنوع العقد: ' + contract.title + '\nالطرف الأول: ' + contract.partyAName + '\nالطرف الثاني: ' + contract.partyBName + '\nالحالة: ' + contract.status;
+    }
+    return '❌ هذا الكود غير مسجل أو غير موثق في قاعدة بيانات منصة رفيق.';
+  },
+
+  sendChatMessage(chatId, text, photoData = '', gpsText = '') {
+    const state = window.RAFEEQ_STATE;
+    const user = state.currentUser;
+    if (!user) {
+      window.openAuthModal();
+      return;
+    }
+    const chat = state.chats.find((c) => c.id === chatId);
+    if (!chat) return;
+    chat.messages.push({
+      id: 'MSG-' + Date.now(),
+      senderId: user.id,
+      senderName: user.name,
+      text: text || '',
+      photo: photoData || '',
+      gps: gpsText || '',
+      time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+    });
+    window.saveState();
+    window.renderAllViews();
+  }
+};
+
+const DEMO_IMG_CAT = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#0f766e"/><text x="400" y="215" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="38" font-weight="bold">🐱 قط شيرازي للتبني الموثق</text><text x="400" y="265" text-anchor="middle" fill="#ccfbf1" font-family="Arial" font-size="22">صورة عرضية موحدة - منصة رفيق</text></svg>');
+const DEMO_IMG_STORE = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#1e293b"/><text x="400" y="215" text-anchor="middle" fill="#fbbf24" font-family="Arial" font-size="38" font-weight="bold">🥣 دراي فود و مستلزمات بيطرية</text><text x="400" y="265" text-anchor="middle" fill="#e2e8f0" font-family="Arial" font-size="22">متاجر وصيدليات رفيق المعتمدة</text></svg>');
+const DEMO_IMG_SOS = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#991b1b"/><text x="400" y="215" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="38" font-weight="bold">🚨 بلاغ إنقاذ عاجل بالشارع</text><text x="400" y="265" text-anchor="middle" fill="#fecaca" font-family="Arial" font-size="22">استجابة فورية للمنقذين والشيلدرات والمستشفيات</text></svg>');
+const DEMO_IMG_MEDAL = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#115e59"/><text x="400" y="215" text-anchor="middle" fill="#fbbf24" font-family="Arial" font-size="38" font-weight="bold">🏷️ ميدالية رفيق الذكية QR</text><text x="400" y="265" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="22">تحديد موقع GPS فوري وبيانات طبية عند المسح</text></svg>');
+
+const DEFAULT_STATE = {
+  currentUser: null,
+  platformRevenue: 450,
+  platformExpenses: 120,
+  settings: {
+    legalConsultFee: 100,
+    medalPrice: 150,
+    medalImage: DEMO_IMG_MEDAL,
+    heroBanners: [
+      {
+        id: 'BNR-1',
+        title: 'تبنَّ روحاً وأنقذ حياة بعقد قانوني موثق',
+        subtitle: 'تواصل مباشر، متابعة كل 15 يوم، وحماية كاملة للحيوان',
+        image: DEMO_IMG_CAT
+      },
+      {
+        id: 'BNR-2',
+        title: 'ميدالية رفيق الذكية QR — أمان حيوانك في أي مكان',
+        subtitle: 'امسح الكود لمعرفة البيانات الطبية وإرسال موقع GPS فوراً',
+        image: DEMO_IMG_MEDAL
+      }
+    ],
+    supportPhone: '+201000000000',
+    faqText: '1. التصفح والشراء متاح للجميع، والتبني والاستضافة والبيع للموثقين بالبطاقة وصورة الوجه فقط.\n2. التبرع للشيلدر والمنقذين عيني فقط عبر المتاجر.\n3. منصة رفيق وسيط تقني فقط وغير مسؤولة عن النزاعات القانونية بين الأطراف.',
+    termsText: 'يلتزم جميع المستخدمين بالصدق، التوثيق بالبطاقة الشخصية الحقيقية، وعدم إساءة معاملة الحيوانات. يحق للإدارة حظر أي حساب مخالف فوراً.'
+  },
+  users: [
+    {
+      id: 'USR-ADMIN',
+      name: 'إدارة منصة رفيق (Super Admin)',
+      email: 'admin@rafeeq.app',
+      passwordHint: 'Admin@2026',
+      phone: '01000000001',
+      role: 'admin',
+      staffRole: 'super_admin',
+      country: 'EG',
+      governorate: 'القاهرة',
+      address: 'المقر الرئيسي - القاهرة',
+      nationalId: '29001010100001',
+      kycStatus: 'verified',
+      walletBalance: 5000,
+      escrowBalance: 0,
+      cashbackBalance: 0,
+      adoptionHistory: [],
+      banned: false
+    },
+    {
+      id: 'USR-ADOPTER-1',
+      name: 'كريم طارق حسن',
+      email: 'karim@example.com',
+      passwordHint: 'Karim123',
+      phone: '01011223344',
+      role: 'client',
+      staffRole: null,
+      country: 'EG',
+      governorate: 'الجيزة',
+      address: '22 شارع الهرم - الجيزة',
+      nationalId: '29603152100881',
+      kycStatus: 'verified',
+      walletBalance: 1200,
+      escrowBalance: 0,
+      cashbackBalance: 15,
+      adoptionHistory: [
+        { petName: 'بندق (قط بلدي)', date: '2026-10-12', rating: '4.9 / 5 (ممتاز)' }
+      ],
+      banned: false
+    },
+    {
+      id: 'USR-HOST-1',
+      name: 'د. ندى سامي (استضافة منزلية)',
+      email: 'nada.host@example.com',
+      passwordHint: 'Nada2026',
+      phone: '01122334455',
+      role: 'host',
+      staffRole: null,
+      country: 'EG',
+      governorate: 'القاهرة',
+      address: 'مدينة نصر - المنطقة السادسة',
+      nationalId: '29507200100442',
+      kycStatus: 'verified',
+      walletBalance: 800,
+      escrowBalance: 0,
+      cashbackBalance: 0,
+      adoptionHistory: [],
+      banned: false
+    },
+    {
+      id: 'USR-STORE-1',
+      name: 'بيتس زون للمستلزمات والصيدلية',
+      email: 'petszone@example.com',
+      passwordHint: 'Store2026',
+      phone: '01233445566',
+      role: 'store',
+      staffRole: null,
+      country: 'EG',
+      governorate: 'الجيزة',
+      address: 'شارع السودان - المهندسين',
+      nationalId: '28809102100773',
+      kycStatus: 'verified',
+      walletBalance: 3400,
+      escrowBalance: 0,
+      cashbackBalance: 0,
+      adoptionHistory: [],
+      banned: false
+    },
+    {
+      id: 'USR-SHELTER-1',
+      name: 'شيلدر رحمة لإنقاذ الحيوانات',
+      email: 'rahma.shelter@example.com',
+      passwordHint: 'Shelter26',
+      phone: '01555667788',
+      role: 'shelter',
+      staffRole: null,
+      country: 'EG',
+      governorate: 'الجيزة',
+      address: 'طريق سقارة السياحي - البدرشين',
+      nationalId: '28504042100994',
+      kycStatus: 'verified',
+      walletBalance: 0,
+      escrowBalance: 0,
+      cashbackBalance: 0,
+      adoptionHistory: [],
+      banned: false
+    }
+  ],
+  emergencies: [
+    {
+      id: 'SOS-101',
+      type: 'emergency',
+      title: 'كلب مصاب في حادث سيارة يحتاج تدخل بيطري عاجل',
+      emergencyType: 'حادث / إصابة',
+      governorate: 'الجيزة',
+      photo: DEMO_IMG_SOS,
+      gps: '29.9870, 31.2118',
+      status: 'needed',
+      reporterId: 'USR-ADOPTER-1',
+      reporterName: 'كريم طارق حسن',
+      rescuerName: '',
+      createdAt: 'منذ 10 دقائق'
+    }
+  ],
+  adoptions: [
+    {
+      id: 'ADP-LIST-1',
+      petName: 'مشمش - قط شيرازي أبيض',
+      species: 'قطط',
+      age: '6 شهور',
+      governorate: 'الجيزة',
+      notes: 'مُطعّم بالكامل وهادئ جداً، يشترط الالتزام بالمتابعة كل 15 يوم.',
+      photo: DEMO_IMG_CAT,
+      ownerId: 'USR-SHELTER-1',
+      ownerName: 'شيلدر رحمة لإنقاذ الحيوانات'
+    }
+  ],
+  hostingOffers: [
+    {
+      id: 'HST-OFF-1',
+      hostId: 'USR-HOST-1',
+      hostName: 'د. ندى سامي (استضافة منزلية)',
+      governorate: 'القاهرة',
+      dailyRateEGP: 120,
+      capacity: 'غرفة مخصصة مكيفة + إشراف بيطري',
+      photo: DEMO_IMG_CAT
+    }
+  ],
+  shelterPosts: [
+    {
+      id: 'SHP-1',
+      shelterId: 'USR-SHELTER-1',
+      shelterName: 'شيلدر رحمة لإنقاذ الحيوانات',
+      governorate: 'الجيزة',
+      caption: 'نحتاج دعمكم بتبرع عيني (دراي فود كلاب وقطط ومضادات حيوية) لـ 45 حالة إنقاذ.',
+      neededProductId: 'PRD-1',
+      photo: DEMO_IMG_SOS,
+      followers: []
+    }
+  ],
+  clinicsHospitals: [
+    {
+      id: 'CLN-1',
+      kind: 'hospital',
+      name: 'مستشفى الأمل البيطري 24 ساعة',
+      governorate: 'الجيزة',
+      specialty: 'طوارئ 24 ساعة، جراحة، أشعة، وإقامة',
+      feeEGP: 250,
+      phone: '01022223333',
+      photo: DEMO_IMG_STORE
+    },
+    {
+      id: 'CLN-2',
+      kind: 'clinic',
+      name: 'عيادة كير البيطرية',
+      governorate: 'القاهرة',
+      specialty: 'كشف دوري، تطعيمات، وعناية',
+      feeEGP: 150,
+      phone: '01044445555',
+      photo: DEMO_IMG_CAT
+    }
+  ],
+  products: [
+    {
+      id: 'PRD-1',
+      category: 'food',
+      title: 'دراي فود رويال للقطط والكلاب 4 كجم',
+      priceEGP: 380,
+      sellerId: 'USR-STORE-1',
+      sellerName: 'بيتس زون للمستلزمات والصيدلية',
+      photo: DEMO_IMG_STORE
+    },
+    {
+      id: 'PRD-2',
+      category: 'pharmacies',
+      title: 'أمبول تطعيم ثماني + فيتامينات (يتطلب روشتة)',
+      priceEGP: 290,
+      sellerId: 'USR-STORE-1',
+      sellerName: 'بيتس زون للمستلزمات والصيدلية',
+      photo: DEMO_IMG_STORE
+    },
+    {
+      id: 'PRD-3',
+      category: 'animals',
+      title: 'قط سكوتش فولد بيور بشهادة تطعيمات',
+      priceEGP: 2500,
+      sellerId: 'USR-STORE-1',
+      sellerName: 'بيتس زون للمستلزمات والصيدلية',
+      photo: DEMO_IMG_CAT
+    },
+    {
+      id: 'PRD-4',
+      category: 'accessories',
+      title: 'بوكس تنقل فاخر + طوق أمان',
+      priceEGP: 420,
+      sellerId: 'USR-STORE-1',
+      sellerName: 'بيتس زون للمستلزمات والصيدلية',
+      photo: DEMO_IMG_STORE
+    }
+  ],
+  collars: [
+    {
+      id: 'TAG-101',
+      petName: 'لوزة',
+      species: 'قط شيرازي',
+      medicalNotes: 'مطعمة بالكامل - حساسية ألبان',
+      ownerId: 'USR-ADOPTER-1',
+      ownerName: 'كريم طارق حسن',
+      ownerPhone: '01011223344',
+      createdAt: '2026-12-10'
+    }
+  ],
+  cart: [],
+  orders: [],
+  contracts: [],
+  transactions: [],
+  legalConsults: [],
+  reports: [],
+  adminAlerts: [],
+  notifications: [],
+  chats: [
+    {
+      id: 'CHT-1',
+      title: 'محادثة تبني واستضافة (كريم طارق ↔ د. ندى سامي)',
+      partyAId: 'USR-ADOPTER-1',
+      partyBId: 'USR-HOST-1',
+      messages: [
+        {
+          id: 'M1',
+          senderId: 'USR-ADOPTER-1',
+          senderName: 'كريم طارق حسن',
+          text: 'السلام عليكم، كنت حابب استفسر عن شروط الاستضافة المفتوحة لمدة سفري.',
+          photo: '',
+          gps: '',
+          time: '02:15 م'
+        }
+      ]
+    }
+  ]
+};
+
+window.RAFEEQ_STATE = JSON.parse(localStorage.getItem('rafeeq_v51_state') || 'null') || DEFAULT_STATE;
+
+window.saveState = function() {
+  localStorage.setItem('rafeeq_v51_state', JSON.stringify(window.RAFEEQ_STATE));
+};
+
+window.pushNotification = function(userId, text) {
+  window.RAFEEQ_STATE.notifications.unshift({
+    id: 'NTF-' + Date.now() + Math.random().toString(36).slice(2, 5),
+    userId,
+    text,
+    read: false,
+    time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+  });
+};
+
+window.updateTopBarAuth = function() {
+  const user = window.RAFEEQ_STATE.currentUser;
+  const loginBtn = document.getElementById('btn-guest-login');
+  const cartBadge = document.getElementById('top-cart-count');
+  const notifBadge = document.getElementById('top-notif-count');
+
+  if (loginBtn) loginBtn.style.display = user ? 'none' : 'inline-block';
+  if (cartBadge) cartBadge.textContent = window.RAFEEQ_STATE.cart.length;
+  if (notifBadge) {
+    const unread = window.RAFEEQ_STATE.notifications.filter(
+      (n) => (!user || n.userId === user.id || user.role === 'admin') && !n.read
+    ).length;
+    notifBadge.textContent = unread;
+  }
+};
+
+window.navigateTo = function(viewName, subTab = null) {
+  document.querySelectorAll('.view-section').forEach((sec) => {
+    sec.classList.toggle('active', sec.id === 'view-' + viewName);
+  });
+  document.querySelectorAll('.bottom-nav button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+  if (subTab && viewName === 'account') {
+    window.activeAccountTab = subTab;
+  }
+  window.renderAllViews();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.activeStoreCat = 'all';
+window.activeAccountTab = 'profile';
+window.activeAdminTab = 'overview';
+
+window.exportUsersToExcelCSV = function() {
+  const state = window.RAFEEQ_STATE;
+  const headers = ['ID', 'الاسم الكامل', 'البريد الإلكتروني', 'الهاتف', 'نوع الحساب', 'الدولة', 'المحافظة', 'العنوان', 'الرقم القومي', 'حالة التوثيق', 'رصيد المحفظة', 'المحظور'];
+  const rows = state.users.map((u) => [
+    u.id, u.name, u.email, u.phone, u.role, u.country, u.governorate,
+    '"' + (u.address || '').split('"').join('""') + '"',
+    '="' + (u.nationalId || '') + '"',
+    u.kycStatus, u.walletBalance, u.banned ? 'نعم' : 'لا'
+  ]);
+  const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Rafeeq_Users_Report_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
         reg.addEventListener('updatefound', () => {
           const newWorker = reg.installing;
           newWorker.addEventListener('statechange', () => {
@@ -383,7 +2032,6 @@
       }).catch(() => {});
     }
 
-    // Hide Smart Install Banner when running inside standalone app
     (function checkStandalone() {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
@@ -403,7 +2051,7 @@
 
     function openAuthModal() {
       const sel = document.getElementById('auth-role');
-      sel.innerHTML = window.RAFEEQ_CONFIG.accountTypes.map(a => `<option value="${a.id}">${a.ar} / ${a.en}</option>`).join('');
+      sel.innerHTML = window.RAFEEQ_CONFIG.accountTypes.map(a => '<option value="' + a.id + '">' + a.ar + ' / ' + a.en + '</option>').join('');
       openModal('modal-auth');
     }
 
@@ -504,15 +2152,14 @@
         body.innerHTML = '<p>السلة فارغة حالياً.</p>';
       } else {
         const total = state.cart.reduce((s, i) => s + i.priceEGP, 0);
-        body.innerHTML = `
-          ${state.cart.map(i => `<div style="padding:6px 0;border-bottom:1px solid var(--border);">${RAFEEQ_SECURITY.escapeHTML(i.title)} — <strong>${RAFEEQ_SERVICES.formatMoney(i.priceEGP)}</strong></div>`).join('')}
-          <div style="margin:10px 0;font-weight:bold;">الإجمالي: ${RAFEEQ_SERVICES.formatMoney(total)}</div>
-          <div class="form-group">
-            <label>عنوان التوصيل المسجل في حسابك (يمكنك تغييره لهذا الطلب):</label>
-            <input type="text" id="checkout-addr-input" class="form-control" value="${user ? RAFEEQ_SECURITY.escapeHTML(user.address) : ''}" />
-          </div>
-          <button type="button" class="btn" onclick="RAFEEQ_COMMERCE.checkoutCart(document.getElementById('checkout-addr-input').value);closeModal('modal-cart');">✅ تأكيد الطلب والدفع من المحفظة</button>
-        `;
+        body.innerHTML =
+          state.cart.map(i => '<div style="padding:6px 0;border-bottom:1px solid var(--border);">' + RAFEEQ_SECURITY.escapeHTML(i.title) + ' — <strong>' + RAFEEQ_SERVICES.formatMoney(i.priceEGP) + '</strong></div>').join('') +
+          '<div style="margin:10px 0;font-weight:bold;">الإجمالي: ' + RAFEEQ_SERVICES.formatMoney(total) + '</div>' +
+          '<div class="form-group">' +
+          '<label>عنوان التوصيل المسجل في حسابك (يمكنك تغييره لهذا الطلب):</label>' +
+          '<input type="text" id="checkout-addr-input" class="form-control" value="' + (user ? RAFEEQ_SECURITY.escapeHTML(user.address) : '') + '" />' +
+          '</div>' +
+          '<button type="button" class="btn" onclick="RAFEEQ_COMMERCE.checkoutCart(document.getElementById(\'checkout-addr-input\').value);closeModal(\'modal-cart\');">✅ تأكيد الطلب والدفع من المحفظة</button>';
       }
       openModal('modal-cart');
     }
@@ -525,7 +2172,7 @@
       window.saveState();
       window.updateTopBarAuth();
       document.getElementById('notifs-modal-body').innerHTML = list.length
-        ? list.map(n => `<div style="padding:8px;border-bottom:1px solid var(--border);font-size:0.85rem;">${RAFEEQ_SECURITY.escapeHTML(n.text)} <small style="color:var(--muted);">(${n.time})</small></div>`).join('')
+        ? list.map(n => '<div style="padding:8px;border-bottom:1px solid var(--border);font-size:0.85rem;">' + RAFEEQ_SECURITY.escapeHTML(n.text) + ' <small style="color:var(--muted);">(' + n.time + ')</small></div>').join('')
         : '<p>لا توجد إشعارات جديدة.</p>';
       openModal('modal-notifs');
     }
@@ -534,23 +2181,22 @@
       const u = window.RAFEEQ_STATE.users.find(x => x.id === userId);
       if (!u) return;
       const historyHtml = (u.adoptionHistory && u.adoptionHistory.length)
-        ? u.adoptionHistory.map(h => `<li>تبنّى سابقاً: <strong>${h.petName}</strong> بتاريخ ${h.date} — التقييم: ${h.rating}</li>`).join('')
+        ? u.adoptionHistory.map(h => '<li>تبنّى سابقاً: <strong>' + h.petName + '</strong> بتاريخ ' + h.date + ' — التقييم: ' + h.rating + '</li>').join('')
         : '<li>لا يوجد سجل تبني سابق.</li>';
-      document.getElementById('user-profile-modal-body').innerHTML = `
-        <p><strong>الاسم:</strong> ${RAFEEQ_SECURITY.escapeHTML(u.name)}</p>
-        <p><strong>الصفة:</strong> ${u.role} | <strong>حالة التوثيق:</strong> ${u.kycStatus === 'verified' ? '✅ موثق بالبطاقة' : 'غير موثق'}</p>
-        <p><strong>المحافظة:</strong> ${u.governorate}</p>
-        <p><strong>سجل التبني والتقييمات:</strong></p>
-        <ul style="padding-right:18px;font-size:0.85rem;">${historyHtml}</ul>
-        <div class="btn-row">
-          <button type="button" class="btn-danger btn-sm" onclick="reportTarget('${u.id}', '${RAFEEQ_SECURITY.escapeHTML(u.name)}')">🚩 إبلاغ الإدارة عن هذا الحساب</button>
-        </div>
-      `;
+      document.getElementById('user-profile-modal-body').innerHTML =
+        '<p><strong>الاسم:</strong> ' + RAFEEQ_SECURITY.escapeHTML(u.name) + '</p>' +
+        '<p><strong>الصفة:</strong> ' + u.role + ' | <strong>حالة التوثيق:</strong> ' + (u.kycStatus === 'verified' ? '✅ موثق بالبطاقة' : 'غير موثق') + '</p>' +
+        '<p><strong>المحافظة:</strong> ' + u.governorate + '</p>' +
+        '<p><strong>سجل التبني والتقييمات:</strong></p>' +
+        '<ul style="padding-right:18px;font-size:0.85rem;">' + historyHtml + '</ul>' +
+        '<div class="btn-row">' +
+        '<button type="button" class="btn-danger btn-sm" onclick="reportTarget(\'' + u.id + '\', \'' + RAFEEQ_SECURITY.escapeHTML(u.name) + '\')">🚩 إبلاغ الإدارة عن هذا الحساب</button>' +
+        '</div>';
       openModal('modal-user-profile');
     }
 
     function reportTarget(targetId, label) {
-      const reason = prompt(`اكتب سبب البلاغ ضد (${label}):`);
+      const reason = prompt('اكتب سبب البلاغ ضد (' + label + '):');
       if (!reason) return;
       window.RAFEEQ_STATE.reports.unshift({
         id: 'RPT-' + Date.now(),
@@ -619,372 +2265,322 @@
       const state = window.RAFEEQ_STATE;
       const user = state.currentUser;
 
-      // Populate governorate dropdowns
       ['sos-gov', 'adp-gov'].forEach(id => {
         const el = document.getElementById(id);
         if (el && !el.options.length) {
-          el.innerHTML = window.RAFEEQ_CONFIG.egyptGovernorates.map(g => `<option>${g}</option>`).join('');
+          el.innerHTML = window.RAFEEQ_CONFIG.egyptGovernorates.map(g => '<option>' + g + '</option>').join('');
         }
       });
 
-      // Home SOS Ticker
       const latestSOS = state.emergencies[0];
       const ticker = document.getElementById('home-sos-ticker');
       if (ticker && latestSOS) {
-        ticker.textContent = `${latestSOS.governorate}: ${latestSOS.title} (${latestSOS.status === 'needed' ? '🔴 مطلوب إنقاذ' : latestSOS.status === 'rescuing' ? '🟡 جاري الإنقاذ' : '🟢 تم الإنقاذ'})`;
+        ticker.textContent = latestSOS.governorate + ': ' + latestSOS.title + ' (' + (latestSOS.status === 'needed' ? '🔴 مطلوب إنقاذ' : latestSOS.status === 'rescuing' ? '🟡 جاري الإنقاذ' : '🟢 تم الإنقاذ') + ')';
       }
 
-      // Hero Slider
       const slider = document.getElementById('home-hero-slider');
       if (slider) {
-        slider.innerHTML = state.settings.heroBanners.map((b, i) => `
-          <div class="hero-slide ${i === 0 ? 'active' : ''}">
-            <img src="${b.image}" alt="Banner" />
-            <div class="hero-caption"><h3>${RAFEEQ_SECURITY.escapeHTML(b.title)}</h3><p>${RAFEEQ_SECURITY.escapeHTML(b.subtitle)}</p></div>
-          </div>
-        `).join('');
+        slider.innerHTML = state.settings.heroBanners.map((b, i) =>
+          '<div class="hero-slide ' + (i === 0 ? 'active' : '') + '">' +
+          '<img src="' + b.image + '" alt="Banner" />' +
+          '<div class="hero-caption"><h3>' + RAFEEQ_SECURITY.escapeHTML(b.title) + '</h3><p>' + RAFEEQ_SECURITY.escapeHTML(b.subtitle) + '</p></div>' +
+          '</div>'
+        ).join('');
       }
 
-      // Home Adoption Cards
       const homeAdp = document.getElementById('home-adoption-cards');
       if (homeAdp) {
-        homeAdp.innerHTML = state.adoptions.slice(0, 2).map(a => `
-          <div class="card">
-            <img class="card-landscape-img" src="${a.photo}" alt="${RAFEEQ_SECURITY.escapeHTML(a.petName)}" />
-            <div class="card-body">
-              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(a.petName)}</div>
-              <div class="card-meta">${a.governorate} • ${a.species}</div>
-              <button type="button" class="btn btn-sm" onclick="navigateTo('adoption')">تفاصيل وطلب التبني</button>
-            </div>
-          </div>
-        `).join('');
+        homeAdp.innerHTML = state.adoptions.slice(0, 2).map(a =>
+          '<div class="card">' +
+          '<img class="card-landscape-img" src="' + a.photo + '" alt="' + RAFEEQ_SECURITY.escapeHTML(a.petName) + '" />' +
+          '<div class="card-body">' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(a.petName) + '</div>' +
+          '<div class="card-meta">' + a.governorate + ' • ' + a.species + '</div>' +
+          '<button type="button" class="btn btn-sm" onclick="navigateTo(\'adoption\')">تفاصيل وطلب التبني</button>' +
+          '</div></div>'
+        ).join('');
       }
 
-      // Stores Grid (No Chat!)
       const storesGrid = document.getElementById('stores-grid');
       if (storesGrid) {
         const list = window.activeStoreCat === 'all' ? state.products : state.products.filter(p => p.category === window.activeStoreCat);
-        storesGrid.innerHTML = list.map(p => `
-          <div class="card">
-            <img class="card-landscape-img" src="${p.photo}" alt="${RAFEEQ_SECURITY.escapeHTML(p.title)}" />
-            <div class="card-body">
-              <span class="tag-pill">${p.category}</span>
-              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(p.title)}</div>
-              <div class="card-meta">المتجر: ${RAFEEQ_SECURITY.escapeHTML(p.sellerName)}</div>
-              <strong>${RAFEEQ_SERVICES.formatMoney(p.priceEGP)}</strong>
-              <button type="button" class="btn btn-sm" onclick="RAFEEQ_COMMERCE.addToCart('${p.id}')">🛒 أضف للسلة</button>
-            </div>
-          </div>
-        `).join('');
+        storesGrid.innerHTML = list.map(p =>
+          '<div class="card">' +
+          '<img class="card-landscape-img" src="' + p.photo + '" alt="' + RAFEEQ_SECURITY.escapeHTML(p.title) + '" />' +
+          '<div class="card-body">' +
+          '<span class="tag-pill">' + p.category + '</span>' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(p.title) + '</div>' +
+          '<div class="card-meta">المتجر: ' + RAFEEQ_SECURITY.escapeHTML(p.sellerName) + '</div>' +
+          '<strong>' + RAFEEQ_SERVICES.formatMoney(p.priceEGP) + '</strong>' +
+          '<button type="button" class="btn btn-sm" onclick="RAFEEQ_COMMERCE.addToCart(\'' + p.id + '\')">🛒 أضف للسلة</button>' +
+          '</div></div>'
+        ).join('');
       }
 
-      // Orders View
       const ordersBox = document.getElementById('orders-container');
       if (ordersBox) {
         const myOrders = user ? state.orders.filter(o => o.buyerId === user.id || o.sellerId === user.id || user.role === 'admin') : [];
-        ordersBox.innerHTML = myOrders.length ? myOrders.map(o => `
-          <div class="card" style="padding:12px;">
-            <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(o.title)}</div>
-            <div class="card-meta">رقم العملية: ${o.id} • التاريخ: ${o.date}</div>
-            <div>المبلغ: <strong>${RAFEEQ_SERVICES.formatMoney(o.totalEGP)}</strong></div>
-            <div>الحالة: <span class="tag-pill">${RAFEEQ_SECURITY.escapeHTML(o.status)}</span></div>
-            ${o.deliveryAddress ? `<div class="card-meta">📍 ${RAFEEQ_SECURITY.escapeHTML(o.deliveryAddress)}</div>` : ''}
-            ${o.statusStep && o.statusStep < 4 ? `<button type="button" class="btn-outline btn-sm" onclick="RAFEEQ_COMMERCE.advanceOrderStep('${o.id}')">تحديث خطوة التوصيل (تأكيد / في الطريق / تم التوصيل)</button>` : ''}
-            ${o.category === 'contract' ? `<label class="btn btn-sm" style="margin-top:6px;cursor:pointer;">📤 رفع صورة العقد الموقّع يدوياً<input type="file" accept="image/*" hidden onchange="uploadSignedContractHandler('${o.id}', this)" /></label>` : ''}
-          </div>
-        `).join('') : '<div class="card" style="padding:14px;">لا توجد طلبات أو معاملات مسجلة حالياً.</div>';
+        ordersBox.innerHTML = myOrders.length ? myOrders.map(o =>
+          '<div class="card" style="padding:12px;">' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(o.title) + '</div>' +
+          '<div class="card-meta">رقم العملية: ' + o.id + ' • التاريخ: ' + o.date + '</div>' +
+          '<div>المبلغ: <strong>' + RAFEEQ_SERVICES.formatMoney(o.totalEGP) + '</strong></div>' +
+          '<div>الحالة: <span class="tag-pill">' + RAFEEQ_SECURITY.escapeHTML(o.status) + '</span></div>' +
+          (o.deliveryAddress ? '<div class="card-meta">📍 ' + RAFEEQ_SECURITY.escapeHTML(o.deliveryAddress) + '</div>' : '') +
+          (o.statusStep && o.statusStep < 4 ? '<button type="button" class="btn-outline btn-sm" onclick="RAFEEQ_COMMERCE.advanceOrderStep(\'' + o.id + '\')">تحديث خطوة التوصيل</button>' : '') +
+          (o.category === 'contract' ? '<label class="btn btn-sm" style="margin-top:6px;cursor:pointer;">📤 رفع صورة العقد الموقّع يدوياً<input type="file" accept="image/*" hidden onchange="uploadSignedContractHandler(\'' + o.id + '\', this)" /></label>' : '') +
+          '</div>'
+        ).join('') : '<div class="card" style="padding:14px;">لا توجد طلبات أو معاملات مسجلة حالياً.</div>';
       }
 
-      // Chat View
       const chat = state.chats[0];
       const chatHeader = document.getElementById('active-chat-header');
       const chatMsgs = document.getElementById('active-chat-messages');
       if (chat && chatHeader && chatMsgs) {
-        chatHeader.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-            <strong>${RAFEEQ_SECURITY.escapeHTML(chat.title)}</strong>
-            <div class="btn-row">
-              <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${chat.partyBId}')">👤 بروفايل الطرف الآخر</button>
-              <button type="button" class="btn btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord('adoption', '${chat.partyBId}', 'قط شيرازي للتبني', 0)">📄 عقد تبني</button>
-              <button type="button" class="btn btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord('hosting_open', '${chat.partyBId}', 'استضافة مفتوحة المدة', 360)">🏡 عقد استضافة مفتوح</button>
-              <button type="button" class="btn-outline btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord('hosting_handover', '${chat.partyBId}', 'استلام الحيوان سليماً ومعافى', 360)">✅ عقد استلام الحيوان</button>
-            </div>
-          </div>
-        `;
-        chatMsgs.innerHTML = chat.messages.map(m => `
-          <div class="msg-bubble ${user && m.senderId === user.id ? 'me' : 'other'}">
-            <div style="font-size:0.74rem;font-weight:bold;cursor:pointer;text-decoration:underline;" onclick="openUserProfileModal('${m.senderId}')">${RAFEEQ_SECURITY.escapeHTML(m.senderName)} (${m.time})</div>
-            <div>${RAFEEQ_SECURITY.escapeHTML(m.text)}</div>
-            ${m.photo ? `<img src="${m.photo}" style="max-width:100%;border-radius:8px;margin-top:4px;" />` : ''}
-            ${m.gps ? `<a href="${m.gps}" target="_blank" style="color:#fbbf24;font-size:0.8rem;">فتح الموقع على الخريطة</a>` : ''}
-          </div>
-        `).join('');
+        chatHeader.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+          '<strong>' + RAFEEQ_SECURITY.escapeHTML(chat.title) + '</strong>' +
+          '<div class="btn-row">' +
+          '<button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal(\'' + chat.partyBId + '\')">👤 بروفايل الطرف الآخر</button>' +
+          '<button type="button" class="btn btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord(\'adoption\', \'' + chat.partyBId + '\', \'قط شيرازي للتبني\', 0)">📄 عقد تبني</button>' +
+          '<button type="button" class="btn btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord(\'hosting_open\', \'' + chat.partyBId + '\', \'استضافة مفتوحة المدة\', 360)">🏡 عقد استضافة مفتوح</button>' +
+          '<button type="button" class="btn-outline btn-sm" onclick="RAFEEQ_SERVICES.createContractRecord(\'hosting_handover\', \'' + chat.partyBId + '\', \'استلام الحيوان سليماً ومعافى\', 360)">✅ عقد استلام الحيوان</button>' +
+          '</div></div>';
+        chatMsgs.innerHTML = chat.messages.map(m =>
+          '<div class="msg-bubble ' + (user && m.senderId === user.id ? 'me' : 'other') + '">' +
+          '<div style="font-size:0.74rem;font-weight:bold;cursor:pointer;text-decoration:underline;" onclick="openUserProfileModal(\'' + m.senderId + '\')">' + RAFEEQ_SECURITY.escapeHTML(m.senderName) + ' (' + m.time + ')</div>' +
+          '<div>' + RAFEEQ_SECURITY.escapeHTML(m.text) + '</div>' +
+          (m.photo ? '<img src="' + m.photo + '" style="max-width:100%;border-radius:8px;margin-top:4px;" />' : '') +
+          (m.gps ? '<a href="' + m.gps + '" target="_blank" style="color:#fbbf24;font-size:0.8rem;">فتح الموقع على الخريطة</a>' : '') +
+          '</div>'
+        ).join('');
       }
 
-      // Emergency View
       const emgList = document.getElementById('emergency-list');
       if (emgList) {
-        emgList.innerHTML = state.emergencies.map(e => `
-          <div class="card">
-            <img class="card-landscape-img" src="${e.photo}" alt="Emergency" />
-            <div class="card-body">
-              <span class="tag-pill danger">${e.emergencyType} • ${e.governorate}</span>
-              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(e.title)}</div>
-              <div class="card-meta">GPS: ${e.gps} • الحالة: ${e.status === 'needed' ? '🔴 مطلوب إنقاذ' : e.status === 'rescuing' ? '🟡 جاري الإنقاذ' : '🟢 تم الإنقاذ'}</div>
-              <button type="button" class="btn-danger btn-sm" onclick="RAFEEQ_SERVICES.advanceEmergencyStatus('${e.id}')">🚑 تحديث حالة الإنقاذ</button>
-            </div>
-          </div>
-        `).join('');
+        emgList.innerHTML = state.emergencies.map(e =>
+          '<div class="card">' +
+          '<img class="card-landscape-img" src="' + e.photo + '" alt="Emergency" />' +
+          '<div class="card-body">' +
+          '<span class="tag-pill danger">' + e.emergencyType + ' • ' + e.governorate + '</span>' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(e.title) + '</div>' +
+          '<div class="card-meta">GPS: ' + e.gps + ' • الحالة: ' + (e.status === 'needed' ? '🔴 مطلوب إنقاذ' : e.status === 'rescuing' ? '🟡 جاري الإنقاذ' : '🟢 تم الإنقاذ') + '</div>' +
+          '<button type="button" class="btn-danger btn-sm" onclick="RAFEEQ_SERVICES.advanceEmergencyStatus(\'' + e.id + '\')">🚑 تحديث حالة الإنقاذ</button>' +
+          '</div></div>'
+        ).join('');
       }
 
-      // Clinics & Hospitals View
       const clnList = document.getElementById('clinics-list');
       if (clnList) {
-        clnList.innerHTML = state.clinicsHospitals.map(c => `
-          <div class="card">
-            <img class="card-landscape-img" src="${c.photo}" alt="${c.name}" />
-            <div class="card-body">
-              <span class="tag-pill">${c.kind === 'hospital' ? '🏥 مستشفى بيطري 24 ساعة' : '🩺 عيادة بيطرية'}</span>
-              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(c.name)}</div>
-              <div class="card-meta">${c.governorate} • ${c.specialty}</div>
-              <div>الكشف: <strong>${RAFEEQ_SERVICES.formatMoney(c.feeEGP)}</strong></div>
-              <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">💬 حجز موعد ومراسلة</button>
-            </div>
-          </div>
-        `).join('');
+        clnList.innerHTML = state.clinicsHospitals.map(c =>
+          '<div class="card">' +
+          '<img class="card-landscape-img" src="' + c.photo + '" alt="' + c.name + '" />' +
+          '<div class="card-body">' +
+          '<span class="tag-pill">' + (c.kind === 'hospital' ? '🏥 مستشفى بيطري 24 ساعة' : '🩺 عيادة بيطرية') + '</span>' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(c.name) + '</div>' +
+          '<div class="card-meta">' + c.governorate + ' • ' + c.specialty + '</div>' +
+          '<div>الكشف: <strong>' + RAFEEQ_SERVICES.formatMoney(c.feeEGP) + '</strong></div>' +
+          '<button type="button" class="btn btn-sm" onclick="navigateTo(\'chat\')">💬 حجز موعد ومراسلة</button>' +
+          '</div></div>'
+        ).join('');
       }
 
-      // Adoption View (Shows adopter history & rating badge!)
       const adpList = document.getElementById('adoption-list');
       if (adpList) {
         const applicant = state.users.find(u => u.id === 'USR-ADOPTER-1');
         const historyBadge = applicant && applicant.adoptionHistory.length
-          ? `⭐ سجل المتقدم للتبني: تبنّى سابقاً (${applicant.adoptionHistory[0].petName}) بتاريخ ${applicant.adoptionHistory[0].date} — تقييمه: ${applicant.adoptionHistory[0].rating}`
+          ? '⭐ سجل المتقدم للتبني: تبنّى سابقاً (' + applicant.adoptionHistory[0].petName + ') بتاريخ ' + applicant.adoptionHistory[0].date + ' — تقييمه: ' + applicant.adoptionHistory[0].rating
           : '';
-        adpList.innerHTML = state.adoptions.map(a => `
-          <div class="card">
-            <img class="card-landscape-img" src="${a.photo}" alt="${a.petName}" />
-            <div class="card-body">
-              <span class="tag-pill">${a.governorate} • ${a.species}</span>
-              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(a.petName)}</div>
-              <div class="card-meta">${RAFEEQ_SECURITY.escapeHTML(a.notes)}</div>
-              <div class="tag-pill warn">${historyBadge}</div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-sm" onclick="openUserProfileModal('${a.ownerId}')">👤 بروفايل المُعلن</button>
-                <button type="button" class="btn-outline btn-sm" onclick="navigateTo('chat')">💬 دردشة وإبرام عقد تبني</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
+        adpList.innerHTML = state.adoptions.map(a =>
+          '<div class="card">' +
+          '<img class="card-landscape-img" src="' + a.photo + '" alt="' + a.petName + '" />' +
+          '<div class="card-body">' +
+          '<span class="tag-pill">' + a.governorate + ' • ' + a.species + '</span>' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(a.petName) + '</div>' +
+          '<div class="card-meta">' + RAFEEQ_SECURITY.escapeHTML(a.notes) + '</div>' +
+          '<div class="tag-pill warn">' + historyBadge + '</div>' +
+          '<div class="btn-row">' +
+          '<button type="button" class="btn btn-sm" onclick="openUserProfileModal(\'' + a.ownerId + '\')">👤 بروفايل المُعلن</button>' +
+          '<button type="button" class="btn-outline btn-sm" onclick="navigateTo(\'chat\')">💬 دردشة وإبرام عقد تبني</button>' +
+          '</div></div></div>'
+        ).join('');
       }
 
-      // Shelters View (Follow Posts + Direct In-Kind Donation)
       const shlList = document.getElementById('shelters-list');
       if (shlList) {
-        shlList.innerHTML = state.shelterPosts.map(s => `
-          <div class="card">
-            <img class="card-landscape-img" src="${s.photo}" alt="${s.shelterName}" />
-            <div class="card-body">
-              <span class="tag-pill">${s.governorate} • شيلدر موثق</span>
-              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(s.shelterName)}</div>
-              <p style="font-size:0.85rem;">${RAFEEQ_SECURITY.escapeHTML(s.caption)}</p>
-              <div class="btn-row">
-                <button type="button" class="btn btn-sm" onclick="RAFEEQ_COMMERCE.addToCart('${s.neededProductId}', '${s.shelterId}');openCartModal();">🎁 تبرع عيني (دراي فود) لمقر الشيلدر</button>
-                <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${s.shelterId}')">➕ متابعة صفحة الشيلدر</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
+        shlList.innerHTML = state.shelterPosts.map(s =>
+          '<div class="card">' +
+          '<img class="card-landscape-img" src="' + s.photo + '" alt="' + s.shelterName + '" />' +
+          '<div class="card-body">' +
+          '<span class="tag-pill">' + s.governorate + ' • شيلدر موثق</span>' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(s.shelterName) + '</div>' +
+          '<p style="font-size:0.85rem;">' + RAFEEQ_SECURITY.escapeHTML(s.caption) + '</p>' +
+          '<div class="btn-row">' +
+          '<button type="button" class="btn btn-sm" onclick="RAFEEQ_COMMERCE.addToCart(\'' + s.neededProductId + '\', \'' + s.shelterId + '\');openCartModal();">🎁 تبرع عيني (دراي فود) لمقر الشيلدر</button>' +
+          '<button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal(\'' + s.shelterId + '\')">➕ متابعة صفحة الشيلدر</button>' +
+          '</div></div></div>'
+        ).join('');
       }
 
-      // Rescuers View
       const rscList = document.getElementById('rescuers-list');
       if (rscList) {
-        rscList.innerHTML = `
-          <div class="card" style="padding:12px;">
-            <div class="card-title">🦸 منقذو الحيوانات الأفراد الموثقون</div>
-            <p class="card-meta">يستطيع المنقذون الموثقون عرض حالات الإنقاذ وطلب تبرعات عينية مباشرة من المتاجر بدون تحويل نقدي.</p>
-            <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">💬 تواصل مع منقذ</button>
-          </div>
-        `;
+        rscList.innerHTML =
+          '<div class="card" style="padding:12px;">' +
+          '<div class="card-title">🦸 منقذو الحيوانات الأفراد الموثقون</div>' +
+          '<p class="card-meta">يستطيع المنقذون الموثقون عرض حالات الإنقاذ وطلب تبرعات عينية مباشرة من المتاجر بدون تحويل نقدي.</p>' +
+          '<button type="button" class="btn btn-sm" onclick="navigateTo(\'chat\')">💬 تواصل مع منقذ</button>' +
+          '</div>';
       }
 
-      // Hosting View (Open-Ended Hosting + Escrow)
       const hstList = document.getElementById('hosting-list');
       if (hstList) {
-        hstList.innerHTML = state.hostingOffers.map(h => `
-          <div class="card">
-            <img class="card-landscape-img" src="${h.photo}" alt="${h.hostName}" />
-            <div class="card-body">
-              <span class="tag-pill">${h.governorate} • استضافة مفتوحة المدة</span>
-              <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(h.hostName)}</div>
-              <div class="card-meta">${RAFEEQ_SECURITY.escapeHTML(h.capacity)}</div>
-              <div>الأجر اليومي: <strong>${RAFEEQ_SERVICES.formatMoney(h.dailyRateEGP)}</strong></div>
-              <div class="btn-row">
-                <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${h.hostId}')">👤 بروفايل المستضيف</button>
-                <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">💬 تواصل وإبرام عقد استضافة مفتوح</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
+        hstList.innerHTML = state.hostingOffers.map(h =>
+          '<div class="card">' +
+          '<img class="card-landscape-img" src="' + h.photo + '" alt="' + h.hostName + '" />' +
+          '<div class="card-body">' +
+          '<span class="tag-pill">' + h.governorate + ' • استضافة مفتوحة المدة</span>' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(h.hostName) + '</div>' +
+          '<div class="card-meta">' + RAFEEQ_SECURITY.escapeHTML(h.capacity) + '</div>' +
+          '<div>الأجر اليومي: <strong>' + RAFEEQ_SERVICES.formatMoney(h.dailyRateEGP) + '</strong></div>' +
+          '<div class="btn-row">' +
+          '<button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal(\'' + h.hostId + '\')">👤 بروفايل المستضيف</button>' +
+          '<button type="button" class="btn btn-sm" onclick="navigateTo(\'chat\')">💬 تواصل وإبرام عقد استضافة مفتوح</button>' +
+          '</div></div></div>'
+        ).join('');
       }
 
-      // Smart QR Collars View
       const colShowcase = document.getElementById('collar-showcase');
       const colList = document.getElementById('collars-list');
       if (colShowcase) {
-        colShowcase.innerHTML = `
-          <img class="card-landscape-img" src="${state.settings.medalImage}" alt="Smart Medal" />
-          <div class="card-body">
-            <div class="card-title">اطلب ميدالية رفيق الذكية المطبوعة QR</div>
-            <div>السعر الحالي: <strong>${RAFEEQ_SERVICES.formatMoney(state.settings.medalPrice)}</strong></div>
-            <button type="button" class="btn btn-sm" onclick="orderPrintedSmartMedal()">🛒 أضف الميدالية الذكية للسلة</button>
-          </div>
-        `;
+        colShowcase.innerHTML =
+          '<img class="card-landscape-img" src="' + state.settings.medalImage + '" alt="Smart Medal" />' +
+          '<div class="card-body">' +
+          '<div class="card-title">اطلب ميدالية رفيق الذكية المطبوعة QR</div>' +
+          '<div>السعر الحالي: <strong>' + RAFEEQ_SERVICES.formatMoney(state.settings.medalPrice) + '</strong></div>' +
+          '<button type="button" class="btn btn-sm" onclick="orderPrintedSmartMedal()">🛒 أضف الميدالية الذكية للسلة</button>' +
+          '</div>';
       }
       if (colList) {
-        colList.innerHTML = state.collars.map(c => `
-          <div class="card" style="padding:12px;">
-            <span class="tag-pill">كود QR: ${c.id}</span>
-            <div class="card-title">${RAFEEQ_SECURITY.escapeHTML(c.petName)} (${RAFEEQ_SECURITY.escapeHTML(c.species)})</div>
-            <div class="card-meta">${RAFEEQ_SECURITY.escapeHTML(c.medicalNotes)}</div>
-            <a href="./pet-id.html?tag=${c.id}" target="_blank" class="btn-outline btn-sm" style="text-align:center;text-decoration:none;">🔗 معاينة صفحة مسح QR الطوارئ</a>
-          </div>
-        `).join('');
+        colList.innerHTML = state.collars.map(c =>
+          '<div class="card" style="padding:12px;">' +
+          '<span class="tag-pill">كود QR: ' + c.id + '</span>' +
+          '<div class="card-title">' + RAFEEQ_SECURITY.escapeHTML(c.petName) + ' (' + RAFEEQ_SECURITY.escapeHTML(c.species) + ')</div>' +
+          '<div class="card-meta">' + RAFEEQ_SECURITY.escapeHTML(c.medicalNotes) + '</div>' +
+          '<a href="./pet-id.html?tag=' + c.id + '" target="_blank" class="btn-outline btn-sm" style="text-align:center;text-decoration:none;">🔗 معاينة صفحة مسح QR الطوارئ</a>' +
+          '</div>'
+        ).join('');
       }
 
-      // Support, Terms & FAQ View
       const supBox = document.getElementById('support-content-box');
       if (supBox) {
-        supBox.innerHTML = `
-          <h3>📌 الشروط والأحكام</h3>
-          <p style="font-size:0.86rem;margin-bottom:10px;">${RAFEEQ_SECURITY.escapeHTML(state.settings.termsText)}</p>
-          <h3>❓ الأسئلة الشائعة</h3>
-          <pre style="white-space:pre-wrap;font-size:0.85rem;margin-bottom:12px;">${RAFEEQ_SECURITY.escapeHTML(state.settings.faqText)}</pre>
-          <h3>🎧 تواصل مع الدعم الفني (واستعادة الجيميل/الباسورد)</h3>
-          <div class="form-group"><textarea id="support-msg-input" class="form-control" placeholder="اكتب رسالتك أو رقمك القومي لاستعادة الحساب..."></textarea></div>
-          <button type="button" class="btn" onclick="submitSupportMessage()">إرسال للدعم الفني</button>
-        `;
+        supBox.innerHTML =
+          '<h3>📌 الشروط والأحكام</h3>' +
+          '<p style="font-size:0.86rem;margin-bottom:10px;">' + RAFEEQ_SECURITY.escapeHTML(state.settings.termsText) + '</p>' +
+          '<h3>❓ الأسئلة الشائعة</h3>' +
+          '<pre style="white-space:pre-wrap;font-size:0.85rem;margin-bottom:12px;">' + RAFEEQ_SECURITY.escapeHTML(state.settings.faqText) + '</pre>' +
+          '<h3>🎧 تواصل مع الدعم الفني (واستعادة الجيميل/الباسورد)</h3>' +
+          '<div class="form-group"><textarea id="support-msg-input" class="form-control" placeholder="اكتب رسالتك أو رقمك القومي لاستعادة الحساب..."></textarea></div>' +
+          '<button type="button" class="btn" onclick="submitSupportMessage()">إرسال للدعم الفني</button>';
       }
 
-      // My Account Tabs
       const accBox = document.getElementById('account-tab-content');
       if (accBox) {
         if (!user) {
-          accBox.innerHTML = `<div class="card" style="padding:14px;"><p>يرجى تسجيل الدخول لإدارة حسابك ومحفظتك وتوثيق البطاقة.</p><button type="button" class="btn" onclick="openAuthModal()">تسجيل الدخول</button></div>`;
+          accBox.innerHTML = '<div class="card" style="padding:14px;"><p style="margin-bottom:8px;">يرجى تسجيل الدخول لإدارة حسابك ومحفظتك وتوثيق البطاقة.</p><button type="button" class="btn" onclick="openAuthModal()">تسجيل الدخول</button></div>';
         } else if (window.activeAccountTab === 'profile') {
-          accBox.innerHTML = `
-            <div class="card" style="padding:14px;">
-              <div class="form-group"><label>الاسم</label><input type="text" id="prof-name" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.name)}" /></div>
-              <div class="form-group"><label>الهاتف</label><input type="tel" id="prof-phone" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.phone)}" /></div>
-              <div class="form-group"><label>المحافظة</label><input type="text" id="prof-gov" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.governorate)}" /></div>
-              <div class="form-group"><label>العنوان بالتفصيل (يظهر تلقائياً عند عمل أوردر)</label><input type="text" id="prof-addr" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(user.address)}" /></div>
-              <div class="btn-row">
-                <button type="button" class="btn" onclick="RAFEEQ_AUTH.updateProfileWithAdminAlert(document.getElementById('prof-name').value, document.getElementById('prof-phone').value, document.getElementById('prof-gov').value, document.getElementById('prof-addr').value)">💾 حفظ البيانات</button>
-                <button type="button" class="btn-danger" onclick="logoutCurrentUser()">تسجيل الخروج</button>
-              </div>
-            </div>
-          `;
+          accBox.innerHTML =
+            '<div class="card" style="padding:14px;">' +
+            '<div class="form-group"><label>الاسم</label><input type="text" id="prof-name" class="form-control" value="' + RAFEEQ_SECURITY.escapeHTML(user.name) + '" /></div>' +
+            '<div class="form-group"><label>الهاتف</label><input type="tel" id="prof-phone" class="form-control" value="' + RAFEEQ_SECURITY.escapeHTML(user.phone) + '" /></div>' +
+            '<div class="form-group"><label>المحافظة</label><input type="text" id="prof-gov" class="form-control" value="' + RAFEEQ_SECURITY.escapeHTML(user.governorate) + '" /></div>' +
+            '<div class="form-group"><label>العنوان بالتفصيل (يظهر تلقائياً عند عمل أوردر)</label><input type="text" id="prof-addr" class="form-control" value="' + RAFEEQ_SECURITY.escapeHTML(user.address) + '" /></div>' +
+            '<div class="btn-row">' +
+            '<button type="button" class="btn" onclick="RAFEEQ_AUTH.updateProfileWithAdminAlert(document.getElementById(\'prof-name\').value, document.getElementById(\'prof-phone\').value, document.getElementById(\'prof-gov\').value, document.getElementById(\'prof-addr\').value)">💾 حفظ البيانات</button>' +
+            '<button type="button" class="btn-danger" onclick="logoutCurrentUser()">تسجيل الخروج</button>' +
+            '</div></div>';
         } else if (window.activeAccountTab === 'wallet') {
           const accDef = window.RAFEEQ_CONFIG.accountTypes.find(a => a.id === user.role);
           const myTxs = state.transactions.filter(t => t.userId === user.id);
-          accBox.innerHTML = `
-            <div class="card" style="padding:14px;margin-bottom:10px;">
-              <div class="card-title">💳 المحفظة الإلكترونية</div>
-              <div>الرصيد المتاح: <strong>${RAFEEQ_SERVICES.formatMoney(user.walletBalance)}</strong></div>
-              <div>الرصيد المعلّق بالضمان (Escrow): <strong>${RAFEEQ_SERVICES.formatMoney(user.escrowBalance)}</strong></div>
-              <div>كاش باك (1%): <strong>${RAFEEQ_SERVICES.formatMoney(user.cashbackBalance || 0)}</strong></div>
-              <div class="form-group" style="margin-top:10px;">
-                <label>المبلغ</label>
-                <input type="number" id="wal-amt" class="form-control" placeholder="أدخل المبلغ" value="500" />
-              </div>
-              <div class="btn-row">
-                <button type="button" class="btn" onclick="RAFEEQ_COMMERCE.submitWalletRequest('deposit', document.getElementById('wal-amt').value, 'إنستا باي / فودافون كاش')">➕ إيداع رصيد (متاح للكل)</button>
-                ${accDef && accDef.canWithdraw ? `<button type="button" class="btn-outline" onclick="RAFEEQ_COMMERCE.submitWalletRequest('withdraw', document.getElementById('wal-amt').value, 'تحويل بنكي / محفظة')">➖ سحب أرباح</button>` : ''}
-                <button type="button" class="btn-outline" onclick="openModal('modal-qr-scanner')">📷 دفع بـ QR</button>
-              </div>
-            </div>
-            <div class="card" style="padding:12px;">
-              <strong>سجل المعاملات المالية:</strong>
-              ${myTxs.length ? myTxs.map(t => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">${RAFEEQ_SECURITY.escapeHTML(t.label)} — <strong>${t.amount}</strong> (${t.status})</div>`).join('') : '<p class="card-meta">لا توجد معاملات بعد.</p>'}
-            </div>
-          `;
+          accBox.innerHTML =
+            '<div class="card" style="padding:14px;margin-bottom:10px;">' +
+            '<div class="card-title">💳 المحفظة الإلكترونية</div>' +
+            '<div>الرصيد المتاح: <strong>' + RAFEEQ_SERVICES.formatMoney(user.walletBalance) + '</strong></div>' +
+            '<div>الرصيد المعلّق بالضمان (Escrow): <strong>' + RAFEEQ_SERVICES.formatMoney(user.escrowBalance) + '</strong></div>' +
+            '<div>كاش باك (1%): <strong>' + RAFEEQ_SERVICES.formatMoney(user.cashbackBalance || 0) + '</strong></div>' +
+            '<div class="form-group" style="margin-top:10px;"><label>المبلغ</label><input type="number" id="wal-amt" class="form-control" placeholder="أدخل المبلغ" value="500" /></div>' +
+            '<div class="btn-row">' +
+            '<button type="button" class="btn" onclick="RAFEEQ_COMMERCE.submitWalletRequest(\'deposit\', document.getElementById(\'wal-amt\').value, \'إنستا باي / فودافون كاش\')">➕ إيداع رصيد (متاح للكل)</button>' +
+            (accDef && accDef.canWithdraw ? '<button type="button" class="btn-outline" onclick="RAFEEQ_COMMERCE.submitWalletRequest(\'withdraw\', document.getElementById(\'wal-amt\').value, \'تحويل بنكي / محفظة\')">➖ سحب أرباح</button>' : '') +
+            '<button type="button" class="btn-outline" onclick="openModal(\'modal-qr-scanner\')">📷 دفع بـ QR</button>' +
+            '</div></div>' +
+            '<div class="card" style="padding:12px;"><strong>سجل المعاملات المالية:</strong>' +
+            (myTxs.length ? myTxs.map(t => '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">' + RAFEEQ_SECURITY.escapeHTML(t.label) + ' — <strong>' + t.amount + '</strong> (' + t.status + ')</div>').join('') : '<p class="card-meta">لا توجد معاملات بعد.</p>') +
+            '</div>';
         } else if (window.activeAccountTab === 'verify') {
-          accBox.innerHTML = `
-            <div class="card" style="padding:14px;">
-              <div class="card-title">🪪 توثيق الحساب بالبطاقة وصورة الوجه (OCR)</div>
-              <p class="card-meta">الحالة الحالية: <strong>${user.kycStatus === 'verified' ? '✅ موثق بالكامل' : '⏳ غير موثق'}</strong></p>
-              <div class="form-group"><label>1. صورة وجه البطاقة الشخصية</label><input type="file" id="kyc-front" accept="image/*" capture="environment" class="form-control" /></div>
-              <div class="form-group"><label>2. صورة ظهر البطاقة الشخصية</label><input type="file" id="kyc-back" accept="image/*" capture="environment" class="form-control" /></div>
-              <div class="form-group"><label>3. صورة حية للوجه (Selfie) لمطابقتها بالبطاقة</label><input type="file" id="kyc-selfie" accept="image/*" capture="user" class="form-control" /></div>
-              <button type="button" class="btn" onclick="runKYCProcess()">🔍 قراءة البيانات تلقائياً وتوثيق الحساب</button>
-            </div>
-          `;
+          accBox.innerHTML =
+            '<div class="card" style="padding:14px;">' +
+            '<div class="card-title">🪪 توثيق الحساب بالبطاقة وصورة الوجه (OCR)</div>' +
+            '<p class="card-meta">الحالة الحالية: <strong>' + (user.kycStatus === 'verified' ? '✅ موثق بالكامل' : '⏳ غير موثق') + '</strong></p>' +
+            '<div class="form-group"><label>1. صورة وجه البطاقة الشخصية</label><input type="file" id="kyc-front" accept="image/*" capture="environment" class="form-control" /></div>' +
+            '<div class="form-group"><label>2. صورة ظهر البطاقة الشخصية</label><input type="file" id="kyc-back" accept="image/*" capture="environment" class="form-control" /></div>' +
+            '<div class="form-group"><label>3. صورة حية للوجه (Selfie) لمطابقتها بالبطاقة</label><input type="file" id="kyc-selfie" accept="image/*" capture="user" class="form-control" /></div>' +
+            '<button type="button" class="btn" onclick="runKYCProcess()">🔍 قراءة البيانات تلقائياً وتوثيق الحساب</button>' +
+            '</div>';
         }
       }
 
-      // Admin Dashboard
       const admBox = document.getElementById('admin-tab-content');
       if (admBox) {
         if (window.activeAdminTab === 'overview') {
-          admBox.innerHTML = `
-            <div class="cards-grid">
-              <div class="card" style="padding:12px;"><div class="card-meta">إجمالي أرباح المنصة</div><strong>${RAFEEQ_SERVICES.formatMoney(state.platformRevenue)}</strong></div>
-              <div class="card" style="padding:12px;"><div class="card-meta">المصروفات</div><strong>${RAFEEQ_SERVICES.formatMoney(state.platformExpenses)}</strong></div>
-              <div class="card" style="padding:12px;"><div class="card-meta">صافي الربح</div><strong>${RAFEEQ_SERVICES.formatMoney(state.platformRevenue - state.platformExpenses)}</strong></div>
-              <div class="card" style="padding:12px;"><div class="card-meta">إجمالي الحسابات</div><strong>${state.users.length} حساب</strong></div>
-            </div>
-            <div class="card" style="padding:12px;margin-top:12px;">
-              <strong>🚨 تنبيهات تعديل البيانات بعد التوثيق (${state.adminAlerts.length}):</strong>
-              ${state.adminAlerts.map(a => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">${RAFEEQ_SECURITY.escapeHTML(a.userName)} (${a.nationalId}): ${RAFEEQ_SECURITY.escapeHTML(a.details)}</div>`).join('') || '<p class="card-meta">لا توجد تعديلات معلقة.</p>'}
-            </div>
-          `;
+          admBox.innerHTML =
+            '<div class="cards-grid">' +
+            '<div class="card" style="padding:12px;"><div class="card-meta">إجمالي أرباح المنصة</div><strong>' + RAFEEQ_SERVICES.formatMoney(state.platformRevenue) + '</strong></div>' +
+            '<div class="card" style="padding:12px;"><div class="card-meta">المصروفات</div><strong>' + RAFEEQ_SERVICES.formatMoney(state.platformExpenses) + '</strong></div>' +
+            '<div class="card" style="padding:12px;"><div class="card-meta">صافي الربح</div><strong>' + RAFEEQ_SERVICES.formatMoney(state.platformRevenue - state.platformExpenses) + '</strong></div>' +
+            '<div class="card" style="padding:12px;"><div class="card-meta">إجمالي الحسابات</div><strong>' + state.users.length + ' حساب</strong></div>' +
+            '</div>' +
+            '<div class="card" style="padding:12px;margin-top:12px;">' +
+            '<strong>🚨 تنبيهات تعديل البيانات بعد التوثيق (' + state.adminAlerts.length + '):</strong>' +
+            (state.adminAlerts.map(a => '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">' + RAFEEQ_SECURITY.escapeHTML(a.userName) + ' (' + a.nationalId + '): ' + RAFEEQ_SECURITY.escapeHTML(a.details) + '</div>').join('') || '<p class="card-meta">لا توجد تعديلات معلقة.</p>') +
+            '</div>';
         } else if (window.activeAdminTab === 'users') {
-          admBox.innerHTML = `
-            <div class="table-wrap card" style="padding:10px;">
-              <table class="data-table">
-                <thead><tr><th>الاسم</th><th>البريد / الباسورد</th><th>الرقم القومي</th><th>النوع</th><th>الرصيد</th><th>تحكم</th></tr></thead>
-                <tbody>
-                  ${state.users.map(u => `
-                    <tr>
-                      <td>${RAFEEQ_SECURITY.escapeHTML(u.name)}</td>
-                      <td>${RAFEEQ_SECURITY.escapeHTML(u.email)}<br><small>${RAFEEQ_SECURITY.escapeHTML(u.passwordHint || '')}</small></td>
-                      <td>${u.nationalId || '—'}</td>
-                      <td>${u.role}</td>
-                      <td>${u.walletBalance}</td>
-                      <td>
-                        <button type="button" class="btn-outline btn-sm" onclick="adminInspectID('${u.id}')">🪪 البطاقة</button>
-                        <button type="button" class="btn-outline btn-sm" onclick="adminAssignStaff('${u.id}')">👔 صلاحية</button>
-                        <button type="button" class="btn-danger btn-sm" onclick="adminToggleBan('${u.id}')">${u.banned ? 'فك حظر' : 'حظر/إلغاء'}</button>
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          `;
+          admBox.innerHTML =
+            '<div class="table-wrap card" style="padding:10px;">' +
+            '<table class="data-table"><thead><tr><th>الاسم</th><th>البريد / الباسورد</th><th>الرقم القومي</th><th>النوع</th><th>الرصيد</th><th>تحكم</th></tr></thead><tbody>' +
+            state.users.map(u =>
+              '<tr>' +
+              '<td>' + RAFEEQ_SECURITY.escapeHTML(u.name) + '</td>' +
+              '<td>' + RAFEEQ_SECURITY.escapeHTML(u.email) + '<br><small>' + RAFEEQ_SECURITY.escapeHTML(u.passwordHint || '') + '</small></td>' +
+              '<td>' + (u.nationalId || '—') + '</td>' +
+              '<td>' + u.role + '</td>' +
+              '<td>' + u.walletBalance + '</td>' +
+              '<td>' +
+              '<button type="button" class="btn-outline btn-sm" onclick="adminInspectID(\'' + u.id + '\')">🪪 البطاقة</button> ' +
+              '<button type="button" class="btn-outline btn-sm" onclick="adminAssignStaff(\'' + u.id + '\')">👔 صلاحية</button> ' +
+              '<button type="button" class="btn-danger btn-sm" onclick="adminToggleBan(\'' + u.id + '\')">' + (u.banned ? 'فك حظر' : 'حظر/إلغاء') + '</button>' +
+              '</td></tr>'
+            ).join('') +
+            '</tbody></table></div>';
         } else if (window.activeAdminTab === 'reports') {
-          admBox.innerHTML = `
-            <div class="card" style="padding:12px;margin-bottom:10px;">
-              <strong>🚩 البلاغات الواردة (${state.reports.length}):</strong>
-              ${state.reports.map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.85rem;">ضد: <strong>${RAFEEQ_SECURITY.escapeHTML(r.targetLabel)}</strong> — السبب: ${RAFEEQ_SECURITY.escapeHTML(r.reason)} <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal('${r.targetId}')">فحص</button></div>`).join('') || '<p class="card-meta">لا توجد بلاغات حالياً.</p>'}
-            </div>
-            <div class="card" style="padding:12px;">
-              <strong>👁️ مراقبة جميع المحادثات في المنصة (${state.chats.length}):</strong>
-              ${state.chats.map(c => `<div style="padding:6px 0;">${RAFEEQ_SECURITY.escapeHTML(c.title)} <button type="button" class="btn btn-sm" onclick="navigateTo('chat')">دخول المحادثة</button></div>`).join('')}
-            </div>
-          `;
+          admBox.innerHTML =
+            '<div class="card" style="padding:12px;margin-bottom:10px;">' +
+            '<strong>🚩 البلاغات الواردة (' + state.reports.length + '):</strong>' +
+            (state.reports.map(r => '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.85rem;">ضد: <strong>' + RAFEEQ_SECURITY.escapeHTML(r.targetLabel) + '</strong> — السبب: ' + RAFEEQ_SECURITY.escapeHTML(r.reason) + ' <button type="button" class="btn-outline btn-sm" onclick="openUserProfileModal(\'' + r.targetId + '\')">فحص</button></div>').join('') || '<p class="card-meta">لا توجد بلاغات حالياً.</p>') +
+            '</div>' +
+            '<div class="card" style="padding:12px;">' +
+            '<strong>👁️ مراقبة جميع المحادثات في المنصة (' + state.chats.length + '):</strong>' +
+            state.chats.map(c => '<div style="padding:6px 0;">' + RAFEEQ_SECURITY.escapeHTML(c.title) + ' <button type="button" class="btn btn-sm" onclick="navigateTo(\'chat\')">دخول المحادثة</button></div>').join('') +
+            '</div>';
         } else if (window.activeAdminTab === 'cms') {
-          admBox.innerHTML = `
-            <div class="card" style="padding:14px;">
-              <div class="form-group"><label>سعر الميدالية الذكية QR (ج.م)</label><input type="number" id="adm-medal-price" class="form-control" value="${state.settings.medalPrice}" /></div>
-              <div class="form-group"><label>تغيير صورة الميدالية الذكية QR</label><input type="file" id="adm-medal-img" accept="image/*" class="form-control" /></div>
-              <div class="form-group"><label>رسوم الاستشارة القانونية (50 أو 100 ج.م)</label><input type="number" id="adm-legal-fee" class="form-control" value="${state.settings.legalConsultFee}" /></div>
-              <div class="form-group"><label>عنوان الإعلان الرئيسي في الصفحة الرئيسية</label><input type="text" id="adm-banner-title" class="form-control" value="${RAFEEQ_SECURITY.escapeHTML(state.settings.heroBanners[0].title)}" /></div>
-              <div class="form-group"><label>تعديل الشروط والأحكام</label><textarea id="adm-terms" class="form-control">${RAFEEQ_SECURITY.escapeHTML(state.settings.termsText)}</textarea></div>
-              <button type="button" class="btn" onclick="saveAdminCMS()">💾 حفظ وتطبيق على التطبيق فوراً</button>
-            </div>
-          `;
+          admBox.innerHTML =
+            '<div class="card" style="padding:14px;">' +
+            '<div class="form-group"><label>سعر الميدالية الذكية QR (ج.م)</label><input type="number" id="adm-medal-price" class="form-control" value="' + state.settings.medalPrice + '" /></div>' +
+            '<div class="form-group"><label>تغيير صورة الميدالية الذكية QR</label><input type="file" id="adm-medal-img" accept="image/*" class="form-control" /></div>' +
+            '<div class="form-group"><label>رسوم الاستشارة القانونية (50 أو 100 ج.م)</label><input type="number" id="adm-legal-fee" class="form-control" value="' + state.settings.legalConsultFee + '" /></div>' +
+            '<div class="form-group"><label>عنوان الإعلان الرئيسي في الصفحة الرئيسية</label><input type="text" id="adm-banner-title" class="form-control" value="' + RAFEEQ_SECURITY.escapeHTML(state.settings.heroBanners[0].title) + '" /></div>' +
+            '<div class="form-group"><label>تعديل الشروط والأحكام</label><textarea id="adm-terms" class="form-control">' + RAFEEQ_SECURITY.escapeHTML(state.settings.termsText) + '</textarea></div>' +
+            '<button type="button" class="btn" onclick="saveAdminCMS()">💾 حفظ وتطبيق على التطبيق فوراً</button>' +
+            '</div>';
         }
       }
     };
@@ -998,9 +2594,7 @@
       const img3 = f3 ? await window.RAFEEQ_SECURITY.processSingleLandscapeImage(f3) : DEMO_IMG_CAT;
       const extracted = await window.RAFEEQ_AUTH.runCameraOCR(f1, f2, f3);
       window.RAFEEQ_AUTH.completeKYCVerification(extracted, img1, img2, img3);
-      alert(`✅ تم استخراج البيانات تلقائياً وتوثيق الحساب:
-الاسم: ${extracted.fullName}
-الرقم القومي: ${extracted.nationalId}`);
+      alert('✅ تم استخراج البيانات تلقائياً وتوثيق الحساب:\nالاسم: ' + extracted.fullName + '\nالرقم القومي: ' + extracted.nationalId);
     }
 
     async function uploadSignedContractHandler(serial, input) {
@@ -1043,11 +2637,7 @@
     function adminInspectID(userId) {
       const u = window.RAFEEQ_STATE.users.find(x => x.id === userId);
       if (!u) return;
-      alert(`🪪 بيانات التوثيق المخزنة:
-الاسم: ${u.name}
-الرقم القومي: ${u.nationalId || 'غير موثق'}
-العنوان: ${u.address}
-البريد: ${u.email} | الباسورد: ${u.passwordHint}`);
+      alert('🪪 بيانات التوثيق المخزنة:\nالاسم: ' + u.name + '\nالرقم القومي: ' + (u.nationalId || 'غير موثق') + '\nالعنوان: ' + u.address + '\nالبريد: ' + u.email + ' | الباسورد: ' + u.passwordHint);
     }
 
     function adminAssignStaff(userId) {
@@ -1057,7 +2647,7 @@
       if (!role) return;
       u.staffRole = role;
       window.saveState();
-      alert(`✅ تم منح ${u.name} صلاحية (${role}).`);
+      alert('✅ تم منح ' + u.name + ' صلاحية (' + role + ').');
     }
 
     function adminToggleBan(userId) {

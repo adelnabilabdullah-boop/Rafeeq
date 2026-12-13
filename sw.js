@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'rafeeq-cache-v5.0.0';
+const CACHE_VERSION = 'rafeeq-cache-v5.1.3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_VERSION).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
 });
 
@@ -33,7 +33,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-First strategy so updates appear immediately without stale cache
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
