@@ -11,7 +11,6 @@
   </defs>
   <rect width="200" height="200" rx="44" fill="url(#bgGrad)"/>
   <circle cx="100" cy="100" r="78" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4"/>
-  <!-- Paw Pads -->
   <ellipse cx="66" cy="76" rx="12" ry="16" transform="rotate(-18 66 76)" fill="url(#pawGrad)"/>
   <ellipse cx="90" cy="62" rx="11" ry="15" transform="rotate(-6 90 62)" fill="url(#pawGrad)"/>
   <ellipse cx="114" cy="62" rx="11" ry="15" transform="rotate(6 114 62)" fill="url(#pawGrad)"/>
