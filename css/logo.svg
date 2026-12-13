@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+    <linearGradient id="pawGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="44" fill="url(#bgGrad)"/>
+  <circle cx="100" cy="100" r="78" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4"/>
+  <!-- Paw Pads -->
+  <ellipse cx="66" cy="76" rx="12" ry="16" transform="rotate(-18 66 76)" fill="url(#pawGrad)"/>
+  <ellipse cx="90" cy="62" rx="11" ry="15" transform="rotate(-6 90 62)" fill="url(#pawGrad)"/>
+  <ellipse cx="114" cy="62" rx="11" ry="15" transform="rotate(6 114 62)" fill="url(#pawGrad)"/>
+  <ellipse cx="136" cy="76" rx="12" ry="16" transform="rotate(18 136 76)" fill="url(#pawGrad)"/>
+  <path d="M72 115 C72 96, 128 96, 128 115 C134 132, 118 144, 100 138 C82 144, 66 132, 72 115 Z" fill="#ffffff"/>
+  <text x="100" y="174" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="22" fill="#ffffff">RAFEEQ</text>
+</svg>
