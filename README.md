@@ -1,2 +1,6 @@
-# منصة رفيق | Rafeeq Pet Care & Rescue Platform (v5.1.3)
-تطبيق ويب تقدمي (PWA) متكامل للتبني الموثق، الاستضافة مفتوحة المدة، طوارئ الشارع، المستشفيات والعيادات البيطرية، المتاجر والصيدليات، الشيلدرات، الميدالية الذكية QR، ولوحة الإدارة الشاملة.
+# Rafeeq 6.0 — Pre-launch package
+Arabic setup guide: `SETUP-AR.md`
+Approved requirements snapshot: `SPEC-DECISIONS-AR.md`
+Firestore rules: `firestore.rules`
+
+Important: not production-ready until Firebase credentials, Storage rules, trusted backend/Cloud Functions, legal review, and emulator/security testing are completed.

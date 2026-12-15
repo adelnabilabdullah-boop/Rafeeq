@@ -581,6 +581,17 @@ table.data-table th { background: var(--bg); }
         <button type="button" id="btn-tab-admin" class="tab-pill" style="background:#0f172a;color:#fbbf24;" onclick="navigateTo('admin')">⚙️ لوحة الإدارة</button>
       </div>
       <div id="account-tab-content"></div>
+      <section class="activity-application-panel" aria-labelledby="activity-title">
+        <div class="activity-panel-head"><div><span class="eyebrow">RAFEeq BUSINESS</span><h2 id="activity-title">إضافة نشاط جديد</h2><p>حساب واحد موثّق، وأنشطة متعددة بعد مراجعة الإدارة.</p></div><span class="activity-shield">✓ مراجعة واعتماد</span></div>
+        <div class="activity-panel-grid">
+          <div><label for="activity-kind">نوع النشاط</label><select id="activity-kind" class="form-control"><option value="store">متجر</option><option value="pharmacy">صيدلية بيطرية</option><option value="clinic">عيادة بيطرية</option><option value="hospital">مستشفى بيطري</option><option value="host">استضافة</option><option value="shelter">ملجأ / شيلدر</option><option value="rescuer">منقذ أفراد</option></select></div>
+          <div><label for="activity-name">اسم النشاط</label><input id="activity-name" class="form-control" maxlength="120" placeholder="اكتب اسم النشاط" /></div>
+          <div class="activity-wide"><label for="activity-notes">تفاصيل إضافية</label><textarea id="activity-notes" class="form-control" rows="3" maxlength="1200" placeholder="العنوان، المحافظة، وصف النشاط... (اختياري)"></textarea></div>
+          <div class="activity-wide"><label for="activity-docs">مستندات النشاط</label><input id="activity-docs" type="file" class="form-control" accept="image/*,.pdf" multiple /><small>قد تطلب الإدارة مستندات إضافية قبل الموافقة. لا ترفع مستندات حساسة قبل تفعيل التخزين الآمن.</small></div>
+        </div>
+        <button type="button" class="btn activity-submit" onclick="submitActivityApplication()">إرسال طلب إضافة النشاط</button>
+        <p id="activity-application-status" class="activity-status" role="status">الاعتماد لا يتم تلقائيًا؛ النشاط يظل غير نشط حتى موافقة الإدارة.</p>
+      </section>
     </section>
 
     <section id="view-emergency" class="view-section">
@@ -790,6 +801,10 @@ table.data-table th { background: var(--bg); }
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/activity-applications.js"></script>
   <script>
 window.RAFEEQ_CONFIG = {
   appName: 'رفيق | Rafeeq',
@@ -1045,7 +1060,6 @@ window.RAFEEQ_AUTH = {
       id: 'USR-' + Date.now(),
       name: data.name || 'مستخدم جديد',
       email: data.email,
-      passwordHint: data.password || 'GMAIL-OAUTH',
       phone: data.phone || '01000000000',
       role: data.accountType || 'client',
       staffRole: null,
@@ -1702,7 +1716,6 @@ const DEFAULT_STATE = {
       id: 'USR-ADMIN',
       name: 'إدارة منصة رفيق (Super Admin)',
       email: 'admin@rafeeq.app',
-      passwordHint: 'Admin@2026',
       phone: '01000000001',
       role: 'admin',
       staffRole: 'super_admin',
@@ -1721,7 +1734,6 @@ const DEFAULT_STATE = {
       id: 'USR-ADOPTER-1',
       name: 'كريم طارق حسن',
       email: 'karim@example.com',
-      passwordHint: 'Karim123',
       phone: '01011223344',
       role: 'client',
       staffRole: null,
@@ -1742,7 +1754,6 @@ const DEFAULT_STATE = {
       id: 'USR-HOST-1',
       name: 'د. ندى سامي (استضافة منزلية)',
       email: 'nada.host@example.com',
-      passwordHint: 'Nada2026',
       phone: '01122334455',
       role: 'host',
       staffRole: null,
@@ -1761,7 +1772,6 @@ const DEFAULT_STATE = {
       id: 'USR-STORE-1',
       name: 'بيتس زون للمستلزمات والصيدلية',
       email: 'petszone@example.com',
-      passwordHint: 'Store2026',
       phone: '01233445566',
       role: 'store',
       staffRole: null,
@@ -1780,7 +1790,6 @@ const DEFAULT_STATE = {
       id: 'USR-SHELTER-1',
       name: 'شيلدر رحمة لإنقاذ الحيوانات',
       email: 'rahma.shelter@example.com',
-      passwordHint: 'Shelter26',
       phone: '01555667788',
       role: 'shelter',
       staffRole: null,
@@ -2546,11 +2555,11 @@ window.exportUsersToExcelCSV = function() {
         } else if (window.activeAdminTab === 'users') {
           admBox.innerHTML =
             '<div class="table-wrap card" style="padding:10px;">' +
-            '<table class="data-table"><thead><tr><th>الاسم</th><th>البريد / الباسورد</th><th>الرقم القومي</th><th>النوع</th><th>الرصيد</th><th>تحكم</th></tr></thead><tbody>' +
+            '<table class="data-table"><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الرقم القومي</th><th>النوع</th><th>الرصيد</th><th>تحكم</th></tr></thead><tbody>' +
             state.users.map(u =>
               '<tr>' +
               '<td>' + RAFEEQ_SECURITY.escapeHTML(u.name) + '</td>' +
-              '<td>' + RAFEEQ_SECURITY.escapeHTML(u.email) + '<br><small>' + RAFEEQ_SECURITY.escapeHTML(u.passwordHint || '') + '</small></td>' +
+              '<td>' + RAFEEQ_SECURITY.escapeHTML(u.email) + '<br><small>' + 'إعادة تعيين آمنة عند الحاجة' + '</small></td>' +
               '<td>' + (u.nationalId || '—') + '</td>' +
               '<td>' + u.role + '</td>' +
               '<td>' + u.walletBalance + '</td>' +
@@ -2637,7 +2646,7 @@ window.exportUsersToExcelCSV = function() {
     function adminInspectID(userId) {
       const u = window.RAFEEQ_STATE.users.find(x => x.id === userId);
       if (!u) return;
-      alert('🪪 بيانات التوثيق المخزنة:\nالاسم: ' + u.name + '\nالرقم القومي: ' + (u.nationalId || 'غير موثق') + '\nالعنوان: ' + u.address + '\nالبريد: ' + u.email + ' | الباسورد: ' + u.passwordHint);
+      alert('🪪 بيانات التوثيق المخزنة:\nالاسم: ' + u.name + '\nالرقم القومي: ' + (u.nationalId || 'غير موثق') + '\nالعنوان: ' + u.address + '\nالبريد: ' + u.email + ' | كلمة المرور: لا يمكن عرضها؛ استخدم إعادة تعيين آمنة');
     }
 
     function adminAssignStaff(userId) {
