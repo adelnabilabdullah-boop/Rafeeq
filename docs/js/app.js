@@ -1,143 +1,164 @@
-import {
-  configured, auth, db, GoogleAuthProvider, signInWithPopup,
-  createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  sendPasswordResetEmail, signOut, onAuthStateChanged,
-  doc, getDoc, setDoc, addDoc, collection, serverTimestamp
-} from "./firebase.js";
 
-const $ = (s) => document.querySelector(s);
-const state = { user: null, lang: localStorage.getItem("rafeeq-lang") || "ar" };
-const copy = {
-  ar: {
-    brand:"رفيق", tagline:"رعاية أحنّ، وحياة أأمن لحيوانك",
-    home:"الرئيسية", services:"الخدمات", pets:"حيواناتي", wallet:"المحفظة", account:"حسابي",
-    hero:"كل ما يحتاجه صديقك في مكان واحد", sub:"من الرعاية اليومية إلى التبني والطوارئ، رفيق يجمع الخدمات في تجربة واحدة.",
-    explore:"اكتشف الخدمات", signIn:"تسجيل الدخول", signOut:"تسجيل الخروج", setup:"إعداد Firebase مطلوب",
-    setupText:"أضف إعدادات Firebase في public/js/firebase-config.js لتفعيل الحسابات.",
-    email:"البريد الإلكتروني", password:"كلمة المرور", name:"الاسم", login:"دخول", register:"إنشاء حساب",
-    google:"المتابعة باستخدام Google", reset:"نسيت كلمة المرور؟", welcome:"أهلاً بك",
-    deposit:"طلب إيداع", withdraw:"طلب سحب", amount:"المبلغ", note:"ملاحظة / مرجع التحويل",
-    submit:"إرسال الطلب", requestInfo:"طلبات الإيداع والسحب هنا تُرسل للمراجعة فقط. لا يتم تحريك أي رصيد تلقائيًا.",
-    petsText:"ملفات الحيوانات ستُضاف في المرحلة التالية بعد ربط التخزين الآمن.",
-    servicesText:"المتاجر • الصيدليات • العيادات • التبني • الاستضافة • الطوارئ • التبرعات العينية",
-    activity:"طلب إضافة نشاط", activityType:"نوع النشاط", activityName:"اسم النشاط", send:"إرسال",
-    statusGuest:"أنت تتصفح رفيق كزائر", saved:"تم إرسال الطلب للمراجعة", error:"حدث خطأ: ",
-    noAccount:"ليس لديك حساب؟", hasAccount:"لديك حساب بالفعل؟", language:"English"
-  },
-  en: {
-    brand:"Rafeeq", tagline:"Kinder care. Safer lives for pets.",
-    home:"Home", services:"Services", pets:"My Pets", wallet:"Wallet", account:"Account",
-    hero:"Everything your companion needs, in one place", sub:"From everyday care to adoption and emergencies, Rafeeq brings services together.",
-    explore:"Explore services", signIn:"Sign in", signOut:"Sign out", setup:"Firebase setup required",
-    setupText:"Add your Firebase settings in public/js/firebase-config.js to enable accounts.",
-    email:"Email", password:"Password", name:"Name", login:"Sign in", register:"Create account",
-    google:"Continue with Google", reset:"Forgot password?", welcome:"Welcome",
-    deposit:"Deposit request", withdraw:"Withdrawal request", amount:"Amount", note:"Note / transfer reference",
-    submit:"Submit request", requestInfo:"Deposit and withdrawal requests are submitted for review only. No balance is moved automatically.",
-    petsText:"Pet profiles will be added in the next phase after secure storage is connected.",
-    servicesText:"Stores • Pharmacies • Clinics • Adoption • Boarding • Emergencies • In-kind donations",
-    activity:"Apply to add a business", activityType:"Business type", activityName:"Business name", send:"Send",
-    statusGuest:"You are browsing Rafeeq as a guest", saved:"Your request was submitted for review", error:"Error: ",
-    noAccount:"No account?", hasAccount:"Already have an account?", language:"العربية"
-  }
-};
-function t(k){ return copy[state.lang][k] || k; }
-function toast(message){ const el=$("#toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),3200); }
-function setView(view){
-  document.querySelectorAll("[data-view]").forEach(x=>x.hidden=x.dataset.view!==view);
-  document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x.dataset.nav===view));
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function renderText(){
-  document.documentElement.lang=state.lang;
-  document.documentElement.dir=state.lang==="ar"?"rtl":"ltr";
-  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
-  $("#langBtn").textContent=t("language");
-}
-async function ensureProfile(user, displayName=""){
-  const ref=doc(db,"users",user.uid), snap=await getDoc(ref);
-  if(!snap.exists()){
-    await setDoc(ref,{
-      uid:user.uid, displayName:displayName||user.displayName||"",
-      email:user.email||"", role:"client", status:"active",
-      kycStatus:"unverified", createdAt:serverTimestamp()
-    });
-  }
-}
-function showUser(){
-  $("#userStatus").textContent=state.user ? `${t("welcome")}, ${state.user.displayName||state.user.email}` : t("statusGuest");
-  $("#authOpen").hidden=!!state.user;
-  $("#logoutBtn").hidden=!state.user;
-}
-async function requireUser(){
-  if(!state.user){ toast(state.lang==="ar"?"سجّل الدخول أولاً":"Please sign in first"); return false; }
-  return true;
-}
-async function submitWalletRequest(kind){
-  if(!(await requireUser())) return;
-  const amount=Number($("#walletAmount").value);
-  const note=$("#walletNote").value.trim();
-  if(!Number.isFinite(amount)||amount<=0){toast(state.lang==="ar"?"اكتب مبلغًا صحيحًا":"Enter a valid amount");return;}
-  try{
-    await addDoc(collection(db,"walletRequests"),{
-      uid:state.user.uid, type:kind, amount, note,
-      status:"pending", createdAt:serverTimestamp()
-    });
-    $("#walletAmount").value=""; $("#walletNote").value="";
-    toast(t("saved"));
-  }catch(e){toast(t("error")+e.message);}
-}
-function openAuth(){ $("#authModal").showModal(); }
-function bind(){
-  document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.nav)));
-  $("#langBtn").addEventListener("click",()=>{state.lang=state.lang==="ar"?"en":"ar";localStorage.setItem("rafeeq-lang",state.lang);renderText();});
-  $("#authOpen").addEventListener("click",openAuth);
-  $("#logoutBtn").addEventListener("click",async()=>{if(auth) await signOut(auth);});
-  $("#googleBtn").addEventListener("click",async()=>{
-    if(!configured){toast(t("setup"));return;}
-    try{await signInWithPopup(auth,new GoogleAuthProvider());$("#authModal").close();}catch(e){toast(t("error")+e.message);}
-  });
-  $("#authForm").addEventListener("submit",async(e)=>{
-    e.preventDefault(); if(!configured){toast(t("setup"));return;}
-    const email=$("#authEmail").value.trim(), pass=$("#authPassword").value;
-    try{
-      if($("#authMode").value==="register"){
-        const cred=await createUserWithEmailAndPassword(auth,email,pass);
-        await ensureProfile(cred.user,$("#authName").value.trim());
-      }else{await signInWithEmailAndPassword(auth,email,pass);}
-      $("#authModal").close();
-    }catch(err){toast(t("error")+err.message);}
-  });
-  $("#resetBtn").addEventListener("click",async()=>{
-    if(!configured){toast(t("setup"));return;}
-    const email=$("#authEmail").value.trim(); if(!email){toast(t("email"));return;}
-    try{await sendPasswordResetEmail(auth,email);toast(state.lang==="ar"?"تم إرسال رابط الاستعادة":"Reset link sent");}
-    catch(e){toast(t("error")+e.message);}
-  });
-  $("#depositBtn").addEventListener("click",()=>submitWalletRequest("deposit"));
-  $("#withdrawBtn").addEventListener("click",()=>submitWalletRequest("withdraw"));
-  $("#activityForm").addEventListener("submit",async(e)=>{
-    e.preventDefault(); if(!(await requireUser()))return;
-    try{
-      await addDoc(collection(db,"activityApplications"),{
-        uid:state.user.uid, businessType:$("#activityType").value,
-        businessName:$("#activityName").value.trim(),status:"pending",
-        createdAt:serverTimestamp()
-      });
-      e.target.reset();toast(t("saved"));
-    }catch(err){toast(t("error")+err.message);}
-  });
-}
-function init(){
-  bind();renderText();showUser();
-  if(!configured){$("#setupNotice").hidden=false;}
-  if(configured){
-    onAuthStateChanged(auth,async user=>{
-      state.user=user;
-      if(user){try{await ensureProfile(user);}catch(e){toast(t("error")+e.message);}}
-      showUser();
-    });
-  }
-  if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}
-init();
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b28">
+<meta name="description" content="رفيق — منصة رعاية الحيوانات">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/paw.svg">
+<link rel="stylesheet" href="./css/styles.css">
+<title>رفيق | Rafeeq</title>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Rafeeq">
+    <span class="brand-mark">ر</span>
+    <span><b data-i18n="brand">رفيق</b><small>RAFeeQ</small></span>
+  </a>
+  <div class="top-actions">
+    <span id="userStatus" class="user-status"></span>
+    <button id="langBtn" class="btn ghost">English</button>
+    <button id="authOpen" class="btn primary" data-i18n="signIn">تسجيل الدخول</button>
+    <button id="logoutBtn" class="btn ghost" hidden data-i18n="signOut">تسجيل الخروج</button>
+  </div>
+</header>
+
+<main>
+<section data-view="home" class="view hero">
+  <div class="hero-copy">
+    <span class="eyebrow">RAFeeQ • PET CARE ECOSYSTEM</span>
+    <h1 data-i18n="hero">كل ما يحتاجه صديقك في مكان واحد</h1>
+    <p data-i18n="sub">من الرعاية اليومية إلى التبني والطوارئ، رفيق يجمع الخدمات في تجربة واحدة.</p>
+    <button class="btn primary large" data-nav="services" data-i18n="explore">اكتشف الخدمات</button>
+  </div>
+  <div class="hero-art">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+    <div class="pet-card">
+      <div class="pet-face">🐕</div>
+      <strong>رفيقك بأمان</strong>
+      <span>CARE • TRUST • COMMUNITY</span>
+    </div>
+    <div class="floating paw">🐾</div>
+  </div>
+</section>
+
+<section data-view="home" class="feature-strip">
+  <div><b>01</b><span>رعاية موثوقة</span></div>
+  <div><b>02</b><span>خدمات متكاملة</span></div>
+  <div><b>03</b><span>مجتمع أكثر رحمة</span></div>
+</section>
+
+<section data-view="services" hidden class="view section">
+  <span class="eyebrow">RAFeeQ SERVICES</span>
+  <h1 data-i18n="services">الخدمات</h1>
+  <p data-i18n="servicesText"></p>
+  <div class="service-grid">
+    <article class="service-card"><i>🛍️</i><h3>المتاجر</h3><p>مستلزمات وأغذية الحيوانات.</p></article>
+    <article class="service-card"><i>💊</i><h3>الصيدليات</h3><p>مراجعة الروشتات وعروض الأسعار.</p></article>
+    <article class="service-card"><i>🩺</i><h3>العيادات والمستشفيات</h3><p>الحجز والرعاية الطبية.</p></article>
+    <article class="service-card"><i>🏡</i><h3>التبني والاستضافة</h3><p>إجراءات منظمة وسجلات واضحة.</p></article>
+    <article class="service-card"><i>🚨</i><h3>الطوارئ</h3><p>بلاغات ومساعدة قريبة.</p></article>
+    <article class="service-card"><i>💚</i><h3>التبرعات العينية</h3><p>توصيل الاحتياجات للجهات المستفيدة.</p></article>
+  </div>
+</section>
+
+<section data-view="pets" hidden class="view section">
+  <span class="eyebrow">PET PROFILES</span>
+  <h1 data-i18n="pets">حيواناتي</h1>
+  <p data-i18n="petsText"></p>
+</section>
+
+<section data-view="wallet" hidden class="view section">
+  <span class="eyebrow">WALLET REQUESTS</span>
+  <h1 data-i18n="wallet">المحفظة</h1>
+  <div class="notice" data-i18n="requestInfo"></div>
+  <div class="form-card">
+    <label data-i18n="amount">المبلغ</label>
+    <input id="walletAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="0.00">
+    <label data-i18n="note">ملاحظة / مرجع التحويل</label>
+    <input id="walletNote" maxlength="300">
+    <div class="button-row">
+      <button id="depositBtn" class="btn primary" data-i18n="deposit">طلب إيداع</button>
+      <button id="withdrawBtn" class="btn secondary" data-i18n="withdraw">طلب سحب</button>
+    </div>
+  </div>
+</section>
+
+<section data-view="account" hidden class="view section">
+  <span class="eyebrow">YOUR ACCOUNT</span>
+  <h1 data-i18n="account">حسابي</h1>
+  <div class="form-card">
+    <h2 data-i18n="activity">طلب إضافة نشاط</h2>
+    <form id="activityForm">
+      <label data-i18n="activityType">نوع النشاط</label>
+      <select id="activityType">
+        <option value="store">متجر</option>
+        <option value="pharmacy">صيدلية</option>
+        <option value="clinic">عيادة</option>
+        <option value="hospital">مستشفى</option>
+        <option value="boarding">استضافة</option>
+        <option value="shelter">جهة إنقاذ</option>
+      </select>
+      <label data-i18n="activityName">اسم النشاط</label>
+      <input id="activityName" required maxlength="120">
+      <button class="btn primary" type="submit" data-i18n="send">إرسال</button>
+    </form>
+  </div>
+</section>
+
+<div id="setupNotice" class="notice warning" hidden>
+  <b data-i18n="setup">إعداد Firebase مطلوب</b>
+  <p data-i18n="setupText"></p>
+</div>
+</main>
+
+<nav class="bottom-nav">
+  <button data-nav="home" class="active"><span>⌂</span><small data-i18n="home">الرئيسية</small></button>
+  <button data-nav="services"><span>◇</span><small data-i18n="services">الخدمات</small></button>
+  <button data-nav="pets"><span>♧</span><small data-i18n="pets">حيواناتي</small></button>
+  <button data-nav="wallet"><span>▣</span><small data-i18n="wallet">المحفظة</small></button>
+  <button data-nav="account"><span>◎</span><small data-i18n="account">حسابي</small></button>
+</nav>
+
+<dialog id="authModal" class="modal">
+  <form method="dialog" class="modal-close">
+    <button aria-label="Close" type="submit">×</button>
+  </form>
+
+  <span class="eyebrow">WELCOME TO RAFEEQ</span>
+  <h2 id="authTitle">تسجيل الدخول</h2>
+
+  <div class="auth-tabs">
+    <button id="loginTab" class="auth-tab active" type="button">تسجيل الدخول</button>
+    <button id="registerTab" class="auth-tab" type="button">إنشاء حساب جديد</button>
+  </div>
+
+  <button id="googleBtn" class="btn google" type="button">المتابعة باستخدام Google</button>
+  <div class="or">أو باستخدام البريد الإلكتروني</div>
+
+  <form id="authForm" novalidate>
+    <div id="nameField" hidden>
+      <label for="authName">الاسم بالكامل</label>
+      <input id="authName" autocomplete="name" placeholder="اكتب اسمك">
+    </div>
+
+    <label for="authEmail">البريد الإلكتروني</label>
+    <input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+
+    <label for="authPassword">كلمة المرور</label>
+    <input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="6 أحرف على الأقل">
+
+    <button id="authSubmit" class="btn primary full" type="submit">دخول</button>
+  </form>
+
+  <button id="resetBtn" class="text-btn" type="button">نسيت كلمة المرور؟</button>
+  <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
