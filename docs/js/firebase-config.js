@@ -1,9 +1,9 @@
-// Replace these placeholders with your own Firebase Web App configuration.
 export const firebaseConfig = {
-  apiKey: "CONFIGURE_ME",
-  authDomain: "CONFIGURE_ME.firebaseapp.com",
-  projectId: "CONFIGURE_ME",
-  storageBucket: "CONFIGURE_ME.firebasestorage.app",
-  messagingSenderId: "CONFIGURE_ME",
-  appId: "CONFIGURE_ME"
+  apiKey: "AIzaSyD0SYfssbPBDjyi0C-PlveXqOzm29OX8E",
+  authDomain: "rafeeq-8bac9.firebaseapp.com",
+  projectId: "rafeeq-8bac9",
+  storageBucket: "rafeeq-8bac9.firebasestorage.app",
+  messagingSenderId: "187472008371",
+  appId: "1:187472008371:web:ff28510b605026502f8cc6",
+  measurementId: "G-VS4EZZXXHK"
 };
