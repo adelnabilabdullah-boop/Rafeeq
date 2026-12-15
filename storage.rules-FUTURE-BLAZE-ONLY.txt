@@ -1,0 +1,43 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isChairman() {
+      return signedIn()
+        && request.auth.token.email == 'adelnabilabdullah@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isStaff() {
+      return signedIn() && request.auth.token.staff == true;
+    }
+    function canReviewActivities() {
+      return isChairman()
+        || (isStaff()
+          && request.auth.token.permissions is list
+          && 'activities.review' in request.auth.token.permissions);
+    }
+
+    // Private activity documents: owner can upload/read their own files;
+    // only chairman or authorized activity reviewers can read them.
+    match /activity-docs/{ownerUid}/{applicationId}/{fileName} {
+      allow create: if signedIn()
+        && request.auth.uid == ownerUid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp)|application/pdf'
+        );
+      allow read: if signedIn()
+        && (request.auth.uid == ownerUid || canReviewActivities());
+      allow update: if false;
+      allow delete: if signedIn()
+        && (request.auth.uid == ownerUid || isChairman());
+    }
+
+    // Deny all other storage paths until explicitly designed and reviewed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

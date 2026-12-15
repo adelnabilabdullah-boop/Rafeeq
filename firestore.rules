@@ -1,162 +1,126 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function uid() { return request.auth.uid; }
-    function claimRole() { return signedIn() ? request.auth.token.role : null; }
-    function isChairman() { return signedIn() && claimRole() == 'chairman'; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isChairman() {
+      return signedIn()
+        && request.auth.token.email == 'adelnabilabdullah@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Staff roles/permissions must be issued only by a trusted Admin SDK process.
+    function isStaff() {
+      return signedIn() && request.auth.token.staff == true;
+    }
+
     function hasPermission(permission) {
-      return signedIn() && (isChairman() || (claimRole() == 'staff' && request.auth.token.keys().hasAny(['permissions']) && permission in request.auth.token.permissions));
+      return isChairman()
+        || (isStaff()
+          && request.auth.token.permissions is list
+          && permission in request.auth.token.permissions);
     }
-    function isParticipant(data) {
-      return signedIn() && (data.ownerUid == uid() || data.userId == uid() || data.buyerId == uid() || data.sellerId == uid() || data.partyAId == uid() || data.partyBId == uid());
-    }
+
     function activeUser() {
-      return signedIn() && exists(/databases/$(database)/documents/users/$(uid()))
-        && get(/databases/$(database)/documents/users/$(uid())).data.banned != true;
-    }
-    function verifiedUser() {
-      return activeUser() && get(/databases/$(database)/documents/users/$(uid())).data.kycStatus == 'verified' && request.auth.token.adultVerified == true;
-    }
-    function validNewActivityRequest() {
-      return request.resource.data.keys().hasOnly(['ownerUid','activityType','activityName','notes','documentNames','documentUploadState','status','requestedAt','review','authRole'])
-        && request.resource.data.ownerUid == uid()
-        && request.resource.data.activityType in ['store','pharmacy','clinic','hospital','host','shelter','rescuer']
-        && request.resource.data.activityName is string
-        && request.resource.data.activityName.size() >= 2
-        && request.resource.data.activityName.size() <= 120
-        && request.resource.data.notes is string
-        && request.resource.data.notes.size() <= 1200
-        && request.resource.data.status == 'pending_review'
-        && request.resource.data.documentUploadState in ['none','pending_secure_storage_integration']
-        && request.resource.data.review.keys().hasOnly(['requestedMoreDocuments','decision'])
-        && request.resource.data.review.requestedMoreDocuments == false
-        && request.resource.data.review.decision == null;
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status != 'suspended';
     }
 
     match /users/{userId} {
-      allow read: if signedIn() && (uid() == userId || isChairman() || hasPermission('users.read'));
-      allow create: if signedIn() && uid() == userId
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'phone', 'governorate',
+          'role', 'kycStatus', 'status', 'createdAt', 'updatedAt',
+          'language', 'marketingConsent'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == 'client'
-        && request.resource.data.kycStatus in ['unverified','pending'];
-      allow update: if signedIn() && uid() == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','phone','email','address','governorate','avatar','updatedAt','notificationPreferences','marketingConsent'])
-        || hasPermission('users.manage');
-      allow delete: if hasPermission('users.delete');
+        && request.resource.data.kycStatus == 'unverified'
+        && request.resource.data.status == 'active';
+
+      allow read: if signedIn() && (
+        request.auth.uid == userId
+        || hasPermission('users.read')
+      );
+
+      allow update: if hasPermission('users.manage')
+        || (signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'displayName', 'phone', 'governorate', 'updatedAt',
+            'language', 'marketingConsent'
+          ]));
+
+      allow delete: if isChairman();
     }
 
     match /activityApplications/{applicationId} {
-      allow create: if verifiedUser() && validNewActivityRequest()
-        && get(/databases/$(database)/documents/users/$(uid())).data.isMinor != true;
-      allow read: if signedIn() && (resource.data.ownerUid == uid() || hasPermission('activities.review'));
-      allow update, delete: if hasPermission('activities.review');
+      allow create: if activeUser()
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'activityType', 'activityName', 'governorate',
+          'description', 'status', 'documentPaths', 'createdAt',
+          'updatedAt', 'adminMessage'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.activityType in [
+          'store', 'pharmacy', 'clinic', 'hospital', 'host',
+          'shelter', 'rescuer'
+        ]
+        && request.resource.data.activityName is string
+        && request.resource.data.activityName.size() >= 2
+        && request.resource.data.activityName.size() <= 120
+        && request.resource.data.governorate is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.documentPaths is list
+        && request.resource.data.documentPaths.size() <= 10;
+
+      allow read: if signedIn() && (
+        resource.data.ownerUid == request.auth.uid
+        || hasPermission('activities.review')
+      );
+
+      // Only management can change review status, request documents, or approve/reject.
+      allow update: if hasPermission('activities.review')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'adminMessage', 'requestedDocuments',
+          'reviewedAt', 'reviewedBy', 'updatedAt'
+        ])
+        && request.resource.data.status in [
+          'pending', 'documents_requested', 'approved', 'rejected'
+        ];
+
+      allow delete: if isChairman();
     }
 
-    match /activityDocuments/{documentId} {
-      allow read: if signedIn() && (resource.data.ownerUid == uid() || hasPermission('activities.documents'));
-      allow create: if verifiedUser() && request.resource.data.ownerUid == uid()
-        && request.resource.data.applicationId is string;
-      allow update, delete: if hasPermission('activities.documents');
+    match /approvedActivities/{activityId} {
+      allow read: if resource.data.status == 'active'
+        || (signedIn() && resource.data.ownerUid == request.auth.uid)
+        || hasPermission('activities.review');
+
+      allow create, update: if hasPermission('activities.review');
+      allow delete: if isChairman();
     }
 
-    match /nationalIds/{hash} {
-      allow read: if hasPermission('kyc.review');
-      allow create: if verifiedUser() && !exists(/databases/$(database)/documents/nationalIds/$(hash));
-      allow update, delete: if hasPermission('kyc.review');
+    match /publicContent/{contentId} {
+      allow read: if resource.data.published == true;
+      allow write: if hasPermission('content.manage');
     }
 
-    match /profiles/{profileId} {
-      allow read: if true;
-      allow create, update: if signedIn() && uid() == profileId;
-      allow delete: if hasPermission('content.moderate');
-    }
-
-    match /listings/{listingId} {
-      allow read: if resource.data.status == 'published' || isParticipant(resource.data) || hasPermission('content.moderate');
-      allow create: if activeUser() && request.resource.data.ownerId == uid();
-      allow update: if hasPermission('content.moderate') || (activeUser() && resource.data.ownerId == uid()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','description','images','updatedAt','availability','price','deliveryGovernorates']));
-      allow delete: if hasPermission('content.moderate');
-    }
-
-    match /contracts/{contractId} {
-      allow read: if isParticipant(resource.data) || hasPermission('contracts.read');
-      allow create: if verifiedUser() && request.resource.data.partyAId == uid();
-      allow update: if hasPermission('contracts.manage');
-      allow delete: if false;
-    }
-
-    match /chats/{chatId} {
-      allow read: if (signedIn() && uid() in resource.data.participants) || hasPermission('chats.read');
-      allow create: if activeUser() && uid() in request.resource.data.participants;
-      allow update: if hasPermission('chats.manage') || (signedIn() && uid() in resource.data.participants
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastMessageAt','unreadCounts']));
-      allow delete: if false;
-      match /messages/{messageId} {
-        function parentChat() { return get(/databases/$(database)/documents/chats/$(chatId)).data; }
-        allow read: if (signedIn() && uid() in parentChat().participants) || hasPermission('chats.read');
-        allow create: if activeUser() && uid() in parentChat().participants
-          && request.resource.data.senderId == uid()
-          && request.resource.data.keys().hasOnly(['senderId','text','type','attachmentPath','createdAt']);
-        allow update, delete: if hasPermission('chats.moderate');
-      }
-    }
-
-    // All monetary state is server-authoritative. Clients can submit intents only.
-    match /wallets/{walletId} {
-      allow read: if signedIn() && (walletId == uid() || hasPermission('finance.read'));
-      allow write: if false;
-    }
-    match /ledgerEntries/{entryId} {
-      allow read: if signedIn() && (resource.data.ownerUid == uid() || hasPermission('finance.read'));
-      allow create, update, delete: if false;
-    }
-    match /transactions/{txId} {
-      allow read: if signedIn() && (resource.data.userId == uid() || hasPermission('finance.read'));
-      allow create, update, delete: if false;
-    }
-    match /orders/{orderId} {
-      allow read: if isParticipant(resource.data) || hasPermission('orders.read');
-      allow create: if activeUser() && request.resource.data.buyerId == uid() && request.resource.data.status == 'awaiting_payment';
-      allow update: if hasPermission('orders.manage');
-      allow delete: if false;
-    }
-    match /depositRequests/{requestId} {
-      allow create: if activeUser() && request.resource.data.userId == uid() && request.resource.data.status == 'pending';
-      allow read: if signedIn() && (resource.data.userId == uid() || hasPermission('finance.deposits'));
-      allow update: if hasPermission('finance.deposits');
-      allow delete: if false;
-    }
-    match /withdrawalRequests/{requestId} {
-      allow create: if verifiedUser() && request.resource.data.userId == uid() && request.resource.data.status == 'pending';
-      allow read: if signedIn() && (resource.data.userId == uid() || hasPermission('finance.withdrawals'));
-      allow update: if hasPermission('finance.withdrawals');
-      allow delete: if false;
-    }
-    match /escrowOrders/{escrowId} {
-      allow read: if isParticipant(resource.data) || hasPermission('finance.escrow');
-      allow write: if false;
-    }
-
-    match /reports/{reportId} {
-      allow create: if activeUser() && request.resource.data.reporterUid == uid();
-      allow read, update: if hasPermission('reports.manage');
-      allow delete: if false;
-    }
-    match /medicalReports/{reportId} {
-      allow read: if signedIn() && (resource.data.ownerUid == uid() || resource.data.clinicUid == uid() || hasPermission('medical.read'));
-      allow create: if verifiedUser() && request.resource.data.clinicUid == uid();
-      allow update: if hasPermission('medical.manage');
-      allow delete: if false;
-    }
-    match /platformSettings/{docId} {
-      allow read: if true;
-      allow write: if hasPermission('settings.manage');
-    }
     match /auditLogs/{logId} {
       allow read: if hasPermission('audit.read');
-      allow create, update, delete: if false;
+      // Audit logs must be written by trusted server/Admin SDK only.
+      allow write: if false;
     }
-    match /{document=**} { allow read, write: if false; }
+
+    // Explicitly deny all collections not listed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }
