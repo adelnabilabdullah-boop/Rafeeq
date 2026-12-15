@@ -465,6 +465,9 @@ table.data-table th { background: var(--bg); }
   </style>
 </head>
 <body>
+  <div id="rafeeq-prelaunch-notice" role="status" style="position:relative;z-index:9999;background:#fff7e6;color:#713f12;border-bottom:1px solid #f3d19c;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;line-height:1.7">
+    نسخة ما قبل الإطلاق: بيانات العرض وبعض الوظائف تجريبية. لا تُجرِ مدفوعات أو تحويلات مالية حقيقية من هذه النسخة.
+  </div>
   <div id="smart-install-banner" class="install-banner">
     <span id="install-banner-text" data-i18n="installTitle">ثبّت تطبيق رفيق على هاتفك لتجربة أسرع وإشعارات فورية</span>
     <div style="display:flex;gap:6px;">
@@ -808,14 +811,15 @@ table.data-table th { background: var(--bg); }
   <script>
 window.RAFEEQ_CONFIG = {
   appName: 'رفيق | Rafeeq',
-  version: '5.1.3',
+  version: '6.1.0-secure-prelaunch',
   firebase: {
-    apiKey: 'AIzaSyRafeeqPlatformKeyReplaceMe',
-    authDomain: 'rafeeq-platform.firebaseapp.com',
-    projectId: 'rafeeq-platform',
-    storageBucket: 'rafeeq-platform.appspot.com',
-    messagingSenderId: '100200300400',
-    appId: '1:100200300400:web:rafeeq513final'
+    apiKey: 'AIzaSyD0SYfssbPBDjyi0C-PlveXqOzm29OX8E',
+    authDomain: 'rafeeq-8bac9.firebaseapp.com',
+    projectId: 'rafeeq-8bac9',
+    storageBucket: 'rafeeq-8bac9.firebasestorage.app',
+    messagingSenderId: '187472008371',
+    appId: '1:187472008371:web:ff28510b605026502f8cc6',
+    measurementId: 'G-VS4EZZXXHK'
   },
   storeLinks: {
     android: 'https://play.google.com/store/apps/details?id=com.rafeeq.petcare',
@@ -2513,17 +2517,16 @@ window.exportUsersToExcelCSV = function() {
           accBox.innerHTML =
             '<div class="card" style="padding:14px;margin-bottom:10px;">' +
             '<div class="card-title">💳 المحفظة الإلكترونية</div>' +
-            '<div>الرصيد المتاح: <strong>' + RAFEEQ_SERVICES.formatMoney(user.walletBalance) + '</strong></div>' +
-            '<div>الرصيد المعلّق بالضمان (Escrow): <strong>' + RAFEEQ_SERVICES.formatMoney(user.escrowBalance) + '</strong></div>' +
-            '<div>كاش باك (1%): <strong>' + RAFEEQ_SERVICES.formatMoney(user.cashbackBalance || 0) + '</strong></div>' +
+            '<div>الرصيد المتاح: <strong>غير متاح في نسخة ما قبل الإطلاق</strong></div>' +
+            '<div>الرصيد المعلّق بالضمان (Escrow): <strong>غير مفعّل</strong></div>' +
+            '<div>الكاش باك: <strong>سيظهر بعد تفعيل دفتر الحسابات الآمن</strong></div>' +
             '<div class="form-group" style="margin-top:10px;"><label>المبلغ</label><input type="number" id="wal-amt" class="form-control" placeholder="أدخل المبلغ" value="500" /></div>' +
             '<div class="btn-row">' +
             '<button type="button" class="btn" onclick="RAFEEQ_COMMERCE.submitWalletRequest(\'deposit\', document.getElementById(\'wal-amt\').value, \'إنستا باي / فودافون كاش\')">➕ إيداع رصيد (متاح للكل)</button>' +
             (accDef && accDef.canWithdraw ? '<button type="button" class="btn-outline" onclick="RAFEEQ_COMMERCE.submitWalletRequest(\'withdraw\', document.getElementById(\'wal-amt\').value, \'تحويل بنكي / محفظة\')">➖ سحب أرباح</button>' : '') +
             '<button type="button" class="btn-outline" onclick="openModal(\'modal-qr-scanner\')">📷 دفع بـ QR</button>' +
             '</div></div>' +
-            '<div class="card" style="padding:12px;"><strong>سجل المعاملات المالية:</strong>' +
-            (myTxs.length ? myTxs.map(t => '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">' + RAFEEQ_SECURITY.escapeHTML(t.label) + ' — <strong>' + t.amount + '</strong> (' + t.status + ')</div>').join('') : '<p class="card-meta">لا توجد معاملات بعد.</p>') +
+            '<div class="card" style="padding:12px;"><strong>سجل المعاملات المالية:</strong><p class="card-meta">سجل المعاملات الحقيقي سيظهر بعد ربط دفتر الأستاذ الآمن. بيانات النسخة الحالية تجريبية ولا تمثل أموالًا فعلية.</p>' +
             '</div>';
         } else if (window.activeAccountTab === 'verify') {
           accBox.innerHTML =
@@ -2562,7 +2565,7 @@ window.exportUsersToExcelCSV = function() {
               '<td>' + RAFEEQ_SECURITY.escapeHTML(u.email) + '<br><small>' + 'إعادة تعيين آمنة عند الحاجة' + '</small></td>' +
               '<td>' + (u.nationalId || '—') + '</td>' +
               '<td>' + u.role + '</td>' +
-              '<td>' + u.walletBalance + '</td>' +
+              '<td>محجوب حتى ربط دفتر الأستاذ الآمن</td>' +
               '<td>' +
               '<button type="button" class="btn-outline btn-sm" onclick="adminInspectID(\'' + u.id + '\')">🪪 البطاقة</button> ' +
               '<button type="button" class="btn-outline btn-sm" onclick="adminAssignStaff(\'' + u.id + '\')">👔 صلاحية</button> ' +
@@ -2687,6 +2690,20 @@ window.exportUsersToExcelCSV = function() {
       window.saveState();
       window.updateTopBarAuth();
       window.navigateTo('home');
+    }
+
+    // SECURITY LOCK: browser-only demo must never change a wallet balance or claim a payment succeeded.
+    // Real money operations require a trusted backend and server-side ledger transactions.
+    if (window.RAFEEQ_COMMERCE) {
+      const blockedMoneyAction = (label) => {
+        alert('هذه العملية غير مفعّلة ماليًا في نسخة ما قبل الإطلاق. لم يتم خصم أو إضافة أي رصيد.');
+        console.warn('Blocked non-authoritative finance action:', label);
+        return false;
+      };
+      window.RAFEEQ_COMMERCE.checkoutCart = () => blockedMoneyAction('checkoutCart');
+      window.RAFEEQ_COMMERCE.executeQRPay = () => blockedMoneyAction('executeQRPay');
+      window.RAFEEQ_COMMERCE.submitWalletRequest = () => blockedMoneyAction('submitWalletRequest');
+      window.RAFEEQ_COMMERCE.advanceOrderStep = () => blockedMoneyAction('advanceOrderStep');
     }
 
     document.addEventListener('DOMContentLoaded', () => {

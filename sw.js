@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'rafeeq-cache-v5.1.3';
+const CACHE_VERSION = 'rafeeq-cache-v6.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
