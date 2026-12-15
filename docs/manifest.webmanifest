@@ -1,0 +1,17 @@
+{
+  "name": "رفيق | Rafeeq",
+  "short_name": "رفيق",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f5",
+  "theme_color": "#102b28",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./assets/paw.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
