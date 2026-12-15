@@ -1,6 +1,6 @@
 window.RAFEEQ_CONFIG = {
   appName: 'رفيق | Rafeeq',
-  version: '5.1.3',
+  version: '6.0.0-prelaunch',
   firebase: {
     apiKey: 'AIzaSyRafeeqPlatformKeyReplaceMe',
     authDomain: 'rafeeq-platform.firebaseapp.com',
@@ -36,11 +36,17 @@ window.RAFEEQ_CONFIG = {
     { id: 'shelter', ar: 'شيلدر (ملجأ إنقاذ)', en: 'Animal Shelter', canWithdraw: false }
   ],
   fees: {
-    pharmacyCommissionPct: 4,
+    commissionPct: 10,
     cashbackPct: 1,
-    cashbackExpiryDays: 30,
+    cashbackExpiryDays: null,
+    merchantSettlementDays: 14,
+    pharmacySettlementDays: 3,
+    clinicSettlementDays: 3,
+    hospitalSettlementDays: 3,
     otpHoldDays: 3,
-    defaultLegalConsultFee: 100,
+    legalConsultRevenueMode: 'platform_revenue',
+    legalConsultCashbackPct: 1,
+    defaultLegalConsultFee: null,
     defaultMedalPrice: 150
   }
 };
