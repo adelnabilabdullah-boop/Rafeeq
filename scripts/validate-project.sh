@@ -5,6 +5,7 @@ cd "$ROOT"
 command -v node >/dev/null || { echo "Node.js is required." >&2; exit 1; }
 command -v python3 >/dev/null || { echo "Python 3 is required." >&2; exit 1; }
 while IFS= read -r -d '' file; do node --check "$file" >/dev/null; done < <(find docs functions -type f -name '*.js' -print0)
+while IFS= read -r -d '' file; do node --check "$file" >/dev/null; done < <(find scripts -type f -name '*.mjs' -print0)
 while IFS= read -r -d '' file; do bash -n "$file"; done < <(find scripts -type f -name '*.sh' -print0)
 python3 - <<'PY'
 from pathlib import Path
@@ -40,6 +41,16 @@ for js_name, html_name in page_scripts.items():
     html_ids=set(re.findall(r"\bid=[\"']([^\"']+)[\"']",html_text))
     absent=selectors-html_ids
     if absent: errors.append(f'{js_name}: page selectors missing from {html_name}: {sorted(absent)}')
+auth=Path('docs/js/app.js').read_text(encoding='utf-8')
+i18n=Path('docs/js/i18n.js').read_text(encoding='utf-8')
+care=Path('docs/care.html').read_text(encoding='utf-8')
+rules=Path('security/firestore.rules').read_text(encoding='utf-8')
+sw=Path('docs/sw.js').read_text(encoding='utf-8')
+if 'authPersistenceReady' not in auth: errors.append('Authentication persistence is not awaited by the login module.')
+if 'rafeeq:language-change' not in auth or 'rafeeq:language-change' not in i18n: errors.append('Home page and shared language switching are not synchronized.')
+if 'id="adoptionPhotos"' not in care: errors.append('Adoption photo input is missing.')
+if 'parentListingAfter()' not in rules or 'getAfter(/databases/$(database)/documents/adoptionListings/$(id))' not in rules: errors.append('Adoption photo batch rules do not use getAfter().')
+if 'rafeeq-static-v6-1-5' not in sw: errors.append('Service worker cache version is not 6.1.5.')
 backend=Path('functions/src/index.js').read_text(encoding='utf-8')
 exports=set(re.findall(r"""exports\.([A-Za-z0-9_]+)\s*=""",backend)); calls=set()
 for script in root.rglob('*.js'):
@@ -50,5 +61,6 @@ if errors:
     print('Static validation FAILED:'); print('\n'.join(errors)); sys.exit(1)
 print(f'JSON OK; {pages} HTML pages OK; local assets/imports OK; {len(calls)} backend function references matched.')
 PY
+node scripts/check-translations.mjs
 node --test functions/test/*.test.js
 printf '\nStatic validation completed. This is not a Firebase Emulator/security/browser test.\n'
