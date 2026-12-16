@@ -1,0 +1,9 @@
+:root{--rafee-q-ink:#123b35;--rafee-q-gold:#bd9447}
+.brand{display:inline-flex!important;align-items:center!important;gap:10px!important;text-decoration:none!important}
+.brand .rafeeq-brand-emblem{width:42px;height:42px;object-fit:contain;flex:0 0 auto;display:block}
+.brand small{display:block;font-size:.66em;line-height:1.35;color:var(--muted,#718078);font-weight:500}
+.footer-brand .rafeeq-brand-emblem{width:34px;height:34px}
+.rafeeq-social-link{display:inline-flex;align-items:center;gap:7px;margin:8px;color:var(--rafee-q-ink);font-weight:700;text-decoration:none}
+.rafeeq-social-link[hidden]{display:none!important}
+.spark-notice{padding:11px 15px;margin:12px auto;max-width:1100px;border:1px solid #eadcbf;border-radius:12px;background:#fff9ee;color:#755a28;font-size:12px}
+.rescuer-gift-button{display:inline-flex;align-items:center;justify-content:center;background:#123b35;color:white;border-radius:10px;padding:9px 13px;text-decoration:none;font-weight:700;font-size:13px}

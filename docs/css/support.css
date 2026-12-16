@@ -1,0 +1,1 @@
+.support-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.support-grid .panel{margin:0}@media(max-width:820px){.support-grid{grid-template-columns:1fr}}
