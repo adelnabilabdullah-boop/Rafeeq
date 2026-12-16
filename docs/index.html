@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <meta name="description" content="رفيق — منصة متكاملة لرعاية الحيوانات الأليفة">
+  <title>رفيق | رعاية تجمعنا</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/favicon-64.png" type="image/png">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/branding.css">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#123b35">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="رفيق">
+      <img src="./assets/favicon-64.png" alt="" width="38" height="38">
+      <span><b>رفيق</b><small>رعاية تجمعنا</small></span>
+    </a>
+    <nav class="main-nav" aria-label="التنقل">
+      <a href="./services.html" data-i18n="navServices">الخدمات</a>
+      <a href="./store.html">المتجر</a>
+      <a href="./pets.html">حيواناتي</a>
+      <a href="./appointments.html">الحجوزات</a>
+      <a href="#about" data-i18n="navAbout">عن رفيق</a>
+      <a href="./care.html" data-i18n="navCare">التبني والرعاية</a>
+      <a href="./inbox.html" data-i18n="navMessages">المحادثات</a>
+      <a href="./wallet.html" data-i18n="navWallet">المحفظة</a>
+      <a href="./account.html">حسابي</a>
+      <a href="./notifications.html">الإشعارات</a>
+      <a href="./hosting.html">سوق الاستضافة</a>
+      <a href="./contracts.html">العقود</a>
+      <a href="./qr.html">QR</a>
+      <a href="./support.html">الدعم</a> <a href="./rescuers.html" data-feature-individual-rescuers hidden>منقذون أفراد</a>
+    </nav>
+    <div class="top-actions">
+      <button class="ghost small" id="languageBtn" type="button">EN</button>
+      <button class="primary small" id="authOpenBtn" type="button" data-i18n="signIn">دخول / حساب جديد</button>
+      <button class="ghost small hidden" id="logoutBtn" type="button" data-i18n="logout">خروج</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i18n="heroEyebrow">كل احتياجات رفيقك في مكان واحد</span>
+        <h1 data-i18n="heroTitle">لأنهم مش مجرد حيوانات…<br>دول فرد من العيلة.</h1>
+        <p data-i18n="heroText">منصة تجمع خدمات رعاية الحيوانات الأليفة، وتسهّل عليك الوصول للمساعدة المناسبة في الوقت المناسب.</p>
+        <div class="hero-actions">
+          <a class="primary link-button" href="#services" data-i18n="explore">اكتشف الخدمات</a>
+          <button class="secondary" id="heroJoinBtn" type="button" data-i18n="join">انضم إلى رفيق</button>
+        </div>
+        <div class="trust-line"><span>●</span> <span data-i18n="trust">مجتمع يهتم بالرعاية والمسؤولية</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div><div class="pet-orbit orbit-one"></div><div class="pet-orbit orbit-two"></div>
+        <div class="pet-card"><span class="pet-emoji">🐕</span><span class="pet-heart">♥</span></div>
+        <div class="floating-note note-one">🐾 رعاية</div><div class="floating-note note-two">💚 أمان</div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="section-heading"><div><span class="eyebrow" data-i18n="ourWorld">عالم رفيق</span><h2 data-i18n="servicesTitle">كل ما يحتاجه رفيقك</h2></div><p data-i18n="servicesIntro">خدمات متعددة، وهدف واحد: حياة أفضل لحيواناتنا.</p></div>
+      <div class="service-grid">
+        <article class="service-card"><span class="service-icon">🏥</span><h3 data-i18n="clinics">العيادات والمستشفيات</h3><p data-i18n="clinicsDesc">الوصول إلى مقدمي الرعاية البيطرية.</p></article>
+        <article class="service-card"><span class="service-icon">💊</span><h3 data-i18n="pharmacies">الصيدليات</h3><p data-i18n="pharmaciesDesc">احتياجات وأدوية الحيوانات من مصادر موثوقة.</p></article>
+        <article class="service-card"><span class="service-icon">🛍️</span><h3 data-i18n="store">المتجر</h3><p data-i18n="storeDesc">مستلزمات وطعام وإكسسوارات.</p></article>
+        <article class="service-card"><span class="service-icon">🏡</span><h3 data-i18n="hosting">الاستضافة والرعاية</h3><p data-i18n="hostingDesc">خيارات رعاية مؤقتة عند الحاجة.</p></article>
+        <article class="service-card"><span class="service-icon">🐾</span><h3 data-i18n="adoption">التبني</h3><p data-i18n="adoptionDesc">مساعدة الحيوانات في العثور على بيت آمن.</p></article>
+        <article class="service-card"><span class="service-icon">🚨</span><h3 data-i18n="emergency">الطوارئ</h3><p data-i18n="emergencyDesc">مساحة مخصصة لطلبات المساعدة العاجلة.</p></article>
+      <article class="service-card" data-feature-individual-rescuers hidden><span class="service-icon">🤲</span><h3>منقذون أفراد</h3><p>ادعم أشخاصًا يرعون حيوانات منقذة في منازلهم بتبرعات عينية.</p><a href="./rescuers.html">استكشف المنقذين</a></article>
+      </div>
+      <p class="notice" data-i18n="phaseNotice">هذه بطاقات تعريفية للخدمات المخطط لها؛ بعض الخدمات لم تُفعّل تشغيليًا بعد.</p>
+    </section>
+
+    <section class="join-band" id="about">
+      <div><span class="eyebrow" data-i18n="forEveryone">لأصحاب الحيوانات ومقدمي الخدمات</span><h2 data-i18n="joinTitle">مكان واحد يقرّب مجتمع رعاية الحيوانات.</h2><p data-i18n="joinText">أنشئ حسابك، وبعدها يمكنك تقديم طلب لإضافة نشاطك إلى مجتمع رفيق.</p></div>
+      <button class="light-button" id="applyActivityBtn" type="button" data-i18n="applyActivity">اطلب إضافة نشاطك</button>
+    </section>
+
+    <section class="section wallet-section" id="wallet">
+      <div class="section-heading"><div><span class="eyebrow" data-i18n="walletEyebrow">إدارة الطلبات</span><h2 data-i18n="walletTitle">طلبات المحفظة</h2></div><p data-i18n="walletIntro">يمكنك إرسال طلب للمراجعة. لا يتم تعديل أي رصيد من المتصفح.</p></div>
+      <div class="wallet-panel"><div><span class="wallet-symbol">◈</span><h3 data-i18n="walletPanelTitle">محفظة رفيق</h3><p data-i18n="walletPanelText">إيداع وسحب بطلبات مراجعة آمنة، بعد استكمال الأنظمة المالية الموثوقة.</p></div><button class="primary" id="walletRequestBtn" type="button" data-i18n="walletRequest">إنشاء طلب</button></div>
+    </section>
+  </main>
+
+  <footer><div class="brand footer-brand"><img src="./assets/favicon-64.png" alt="" width="32" height="32"><span><b>رفيق</b><small>رعاية تجمعنا</small></span></div><p>© <span id="year"></span> Rafeeq. <span data-i18n="rights">جميع الحقوق محفوظة.</span></p><p class="footer-links"><a href="./terms.html">الشروط والأحكام</a> · <a href="./privacy.html">سياسة الخصوصية</a> · <a data-facebook-link hidden>تابع رفيق على فيسبوك</a></p></footer>
+
+  <dialog id="authDialog" class="dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="إغلاق">×</button></form>
+    <div class="dialog-content">
+      <span class="eyebrow">RAFIQ COMMUNITY</span><h2 id="authTitle">أهلاً بيك في رفيق</h2>
+      <div class="tabs"><button type="button" class="tab active" id="loginTab">تسجيل الدخول</button><button type="button" class="tab" id="registerTab">إنشاء حساب</button></div>
+      <form id="authForm">
+        <label id="nameField" class="hidden"><span data-i18n="fullName">الاسم بالكامل</span><input id="authName" autocomplete="name" maxlength="80"></label>
+        <label><span data-i18n="email">البريد الإلكتروني</span><input id="authEmail" type="email" autocomplete="email" required></label>
+        <label><span data-i18n="password">كلمة المرور</span><input id="authPassword" type="password" minlength="6" autocomplete="current-password" required></label>
+        <button class="primary full" id="authSubmit" type="submit">تسجيل الدخول</button>
+      </form>
+      <button class="google-button full" id="googleBtn" type="button"><span>G</span><span data-i18n="google">المتابعة باستخدام Google</span></button>
+      <button class="text-button" id="resetBtn" type="button" data-i18n="forgot">نسيت كلمة المرور؟</button>
+      <p class="form-message" id="authMessage" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <dialog id="activityDialog" class="dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="إغلاق">×</button></form>
+    <div class="dialog-content"><span class="eyebrow">RAFIQ PARTNERS</span><h2 data-i18n="activityFormTitle">طلب إضافة نشاط</h2>
+      <form id="activityForm">
+        <label><span data-i18n="activityType">نوع النشاط</span><select id="activityType" required><option value="clinic">عيادة / مستشفى</option><option value="pharmacy">صيدلية</option><option value="store">متجر</option><option value="host">استضافة</option><option value="rescuer" data-rescuer-activity-option hidden>منقذ فرد / راعي حيوانات في منزله</option><option value="shelter">ملجأ / شيلدر</option></select></label>
+        <label><span data-i18n="businessName">اسم النشاط</span><input id="businessName" required maxlength="100"></label>
+        <label><span data-i18n="phone">رقم التواصل</span><input id="businessPhone" required maxlength="30"></label>
+        <label><span data-i18n="city">المدينة</span><input id="businessCity" required maxlength="80"></label>
+        <label id="businessGovernorateField" class="hidden">المحافظة<select id="businessGovernorate"><option value="">اختر المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>البحر الأحمر</option><option>البحيرة</option><option>الفيوم</option><option>الغربية</option><option>الإسماعيلية</option><option>المنوفية</option><option>المنيا</option><option>القليوبية</option><option>الوادي الجديد</option><option>السويس</option><option>أسوان</option><option>أسيوط</option><option>بني سويف</option><option>بورسعيد</option><option>دمياط</option><option>الشرقية</option><option>جنوب سيناء</option><option>كفر الشيخ</option><option>مطروح</option><option>الأقصر</option><option>قنا</option><option>شمال سيناء</option><option>سوهاج</option></select></label>
+        <label id="businessAddressField" class="hidden"><span id="businessAddressLabel" data-i18n="address">عنوان استلام التبرعات</span><textarea id="businessAddress" rows="2" maxlength="500" placeholder="العنوان التفصيلي"></textarea><small id="businessAddressPrivacy" class="fine-print"></small></label>
+        <div id="rescuerAdultField" class="hidden rescuer-check-fields">
+          <label>تاريخ الميلاد<input id="businessDateOfBirth" type="date" max=""></label>
+          <label><input id="businessAdultAttestation" type="checkbox"> أقر أن عمري 18 سنة أو أكثر، وأوافق على التحقق اليدوي من السن قبل اعتماد الحساب.</label>
+          <small class="fine-print">في وضع التشغيل المجاني، تتم مراجعة إثبات السن يدويًا بواسطة الإدارة خارج المنصة؛ لا ترفع صور الهوية هنا.</small>
+        </div>
+        <label id="rescuerAgreementField" class="hidden"><input id="rescuerAgreement" type="checkbox"> أوافق على <a href="./rescuer-agreement.html" target="_blank" rel="noopener">اتفاق المنقذ الفرد</a> وأقر بصحة البيانات وعدم استخدام التبرعات في غير الغرض المعلن.</label>
+        <label><span data-i18n="details">تفاصيل إضافية</span><textarea id="businessDetails" rows="3" maxlength="500"></textarea></label>
+        <button class="primary full" type="submit" data-i18n="sendRequest">إرسال الطلب</button>
+      </form><p class="form-message" id="activityMessage" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog id="walletDialog" class="dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="إغلاق">×</button></form>
+    <div class="dialog-content"><span class="eyebrow">RAFIQ WALLET</span><h2 data-i18n="walletRequestTitle">طلب محفظة جديد</h2>
+      <form id="walletForm">
+        <label><span data-i18n="requestType">نوع الطلب</span><select id="walletType"><option value="deposit">إيداع</option><option value="withdrawal">سحب</option></select></label>
+        <label><span data-i18n="amount">المبلغ</span><input id="walletAmount" type="number" min="1" step="0.01" required></label>
+        <label><span data-i18n="note">ملاحظات</span><textarea id="walletNote" rows="2" maxlength="300"></textarea></label>
+        <button class="primary full" type="submit" data-i18n="sendRequest">إرسال الطلب</button>
+      </form><p class="form-message" id="walletMessage" role="status"></p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/app.js"></script>
+<script type="module" src="./js/branding.js"></script>
+</body>
+</html>

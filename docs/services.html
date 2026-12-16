@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <title>خدمات رفيق | دليل الرعاية</title>
+  <link rel="stylesheet" href="./css/services.css">
+  <link rel="stylesheet" href="./css/branding.css">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#123b35">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/favicon-64.png" type="image/png">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./index.html">🐾 <span>رفيق</span></a>
+    <nav><a href="./index.html">الرئيسية</a><a href="#directory">دليل الخدمات</a><a href="#my-pets">حيواناتي</a><a href="./care.html">التبني والرعاية</a><a href="./inbox.html">المحادثات</a><a href="./wallet.html">المحفظة</a></nav>
+    <button id="signInBtn" class="btn">تسجيل الدخول</button>
+    <button id="signOutBtn" class="btn secondary hidden">خروج</button>
+  </header>
+  <main>
+    <section class="intro">
+      <span class="eyebrow">RAFIQ CARE DIRECTORY</span>
+      <h1>الرعاية اللي بتدور عليها، أقرب وأسهل.</h1>
+      <p>استكشف فئات خدمات رعاية الحيوانات، وسجّل حيوانك الأليف في ملف خاص بحسابك.</p>
+      <div class="actions"><a class="btn" href="#directory">استكشف الخدمات</a><button class="btn outline" id="addPetOpen">إضافة حيوان</button></div>
+    </section>
+    <section id="directory" class="section">
+      <div class="section-title"><div><span class="eyebrow">SERVICE CATEGORIES</span><h2>دليل خدمات رفيق</h2></div><button class="btn outline" id="applyProviderOpen">قدّم نشاطك</button></div>
+      <div id="categoryGrid" class="category-grid"></div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="ابحث باسم مقدم الخدمة أو المدينة">
+        <select id="categoryFilter"><option value="">كل الفئات</option></select>
+      </div>
+      <div id="providerList" class="provider-list"><p class="muted">جاري تحميل الخدمات...</p></div>
+      <p class="hint">يعرض الدليل الأنشطة التي تمت الموافقة عليها فقط. إذا لم تظهر نتائج، فهذا يعني عدم وجود أنشطة منشورة بعد.</p>
+    </section>
+    <section id="my-pets" class="section soft">
+      <div class="section-title"><div><span class="eyebrow">MY COMPANIONS</span><h2>حيواناتي الأليفة</h2></div><button class="btn" id="addPetOpen2">إضافة حيوان</button></div>
+      <div id="petList" class="pet-list"><p class="muted">سجّل الدخول لعرض حيواناتك.</p></div>
+    </section>
+  </main>
+  <footer>رفيق — رعاية تجمعنا · <a href="./index.html">العودة للرئيسية</a><a data-facebook-link hidden class="rafeeq-social-link">تابع رفيق على فيسبوك</a></footer>
+
+  <dialog id="petDialog">
+    <form method="dialog" class="close"><button aria-label="إغلاق">×</button></form>
+    <div class="dialog-body"><h2>إضافة حيوان أليف</h2>
+      <form id="petForm">
+        <label>اسم الحيوان<input id="petName" required maxlength="60"></label>
+        <label>النوع
+          <select id="petSpecies" required><option value="dog">كلب</option><option value="cat">قطة</option><option value="bird">طائر</option><option value="other">أخرى</option></select>
+        </label>
+        <label>السلالة (اختياري)<input id="petBreed" maxlength="60"></label>
+        <label>العمر التقريبي<input id="petAge" maxlength="30" placeholder="مثال: سنتان"></label>
+        <label>ملاحظات عامة<textarea id="petNotes" maxlength="500" rows="3"></textarea></label>
+        <button class="btn full" type="submit">حفظ الملف</button>
+      </form><p id="petMessage" class="message" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <dialog id="providerDialog">
+    <form method="dialog" class="close"><button aria-label="إغلاق">×</button></form>
+    <div class="dialog-body"><h2>طلب إضافة نشاط</h2><p class="muted">سيظل الطلب قيد المراجعة ولن يظهر في الدليل إلا بعد الموافقة.</p>
+      <form id="providerForm">
+        <label>نوع النشاط<select id="providerCategory" required><option value="clinic">عيادة / مستشفى بيطري</option><option value="pharmacy">صيدلية بيطرية</option><option value="store">متجر مستلزمات</option><option value="host">استضافة ورعاية</option><option value="rescuer" data-rescuer-activity-option hidden>منقذ فرد / راعي حيوانات في منزله</option><option value="shelter">شيلدر / ملجأ</option></select></label>
+        <label>اسم النشاط<input id="providerName" required maxlength="100"></label>
+        <label>المدينة<input id="providerCity" required maxlength="80"></label>
+        <label id="providerGovernorateField" class="hidden">المحافظة<select id="providerGovernorate"><option value="">اختر المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>البحر الأحمر</option><option>البحيرة</option><option>الفيوم</option><option>الغربية</option><option>الإسماعيلية</option><option>المنوفية</option><option>المنيا</option><option>القليوبية</option><option>الوادي الجديد</option><option>السويس</option><option>أسوان</option><option>أسيوط</option><option>بني سويف</option><option>بورسعيد</option><option>دمياط</option><option>الشرقية</option><option>جنوب سيناء</option><option>كفر الشيخ</option><option>مطروح</option><option>الأقصر</option><option>قنا</option><option>شمال سيناء</option><option>سوهاج</option></select></label>
+        <label id="providerAddressField" class="hidden"><span id="providerAddressLabel">عنوان الاستلام</span><textarea id="providerAddress" rows="2" maxlength="500" placeholder="العنوان التفصيلي"></textarea><small>عنوان المنزل/الاستلام خاص، لا يظهر في دليل الخدمات العام، ويُستخدم بعد قبول طلب التبرع فقط.</small></label>
+        <div id="rescuerAdultField" class="hidden rescuer-check-fields">
+          <label>تاريخ الميلاد<input id="providerDateOfBirth" type="date" max=""></label>
+          <label><input id="providerAdultAttestation" type="checkbox"> أقر أن عمري 18 سنة أو أكثر، وأوافق على التحقق اليدوي من السن قبل اعتماد الحساب.</label>
+          <small class="fine-print">على الخطة المجانية يتم التحقق يدويًا بواسطة الإدارة خارج المنصة، ولا يتم رفع وثائق الهوية إلى الموقع.</small>
+        </div>
+        <label id="rescuerAgreementField" class="hidden"><input id="rescuerAgreement" type="checkbox"> أوافق على <a href="./rescuer-agreement.html" target="_blank" rel="noopener">اتفاق المنقذ الفرد</a>.</label>
+        <label>رقم التواصل<input id="providerPhone" required maxlength="30"></label>
+        <label>وصف مختصر<textarea id="providerDescription" rows="3" maxlength="500"></textarea></label>
+        <button class="btn full" type="submit">إرسال للمراجعة</button>
+      </form><p id="providerMessage" class="message" aria-live="polite"></p>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/services-page.js"></script>
+<script type="module" src="./js/branding.js"></script>
+</body>
+</html>

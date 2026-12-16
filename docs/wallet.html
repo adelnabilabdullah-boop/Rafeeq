@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <title>محفظة رفيق | الطلبات المالية</title>
+  <link rel="stylesheet" href="./css/wallet.css">
+  <link rel="stylesheet" href="./css/branding.css">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#123b35">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/favicon-64.png" type="image/png">
+</head>
+<body>
+  <header class="topbar">
+    <a href="./index.html" class="brand"><span class="paw">🐾</span><span>رفيق<small>رعاية تجمعنا</small></span></a>
+    <nav><a href="./index.html">الرئيسية</a><a href="./services.html">الخدمات</a><a href="./care.html">التبني والرعاية</a><a href="./inbox.html">المحادثات</a><a class="active" href="./wallet.html">المحفظة</a></nav>
+    <div class="account"><span id="userLabel">ضيف</span><button id="loginBtn" class="btn">تسجيل الدخول</button><button id="logoutBtn" class="btn outline hidden">خروج</button></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow">RAFIQ WALLET</span>
+        <h1>إدارة طلبات محفظتك</h1>
+        <p>قدّم طلب إيداع أو سحب، وتابع حالة الطلب من حسابك. الرصيد لا يتغير إلا من خلال نظام مالي موثوق ومراجعة معتمدة.</p>
+      </div>
+      <div class="wallet-art"><div class="wallet-card"><span>◈</span><b>Rafeeq</b><small>طلبات مالية آمنة</small><i>•••• &nbsp; •••• &nbsp; ••••</i></div></div>
+    </section>
+
+    <section class="notice">
+      <span class="notice-icon">ⓘ</span>
+      <div><b>تنبيه مهم</b><p>هذه النسخة تسجل طلبات للمراجعة فقط. لا يوجد إيداع أو سحب فعلي، ولا يتم عرض أو تعديل رصيد نقدي هنا.</p></div>
+    </section>
+
+    <section class="panel balance-panel">
+      <div class="history-heading"><div><span class="eyebrow">YOUR BALANCE</span><h2>ملخص المحفظة</h2></div><button class="btn outline" id="refreshBalanceBtn">تحديث الرصيد</button></div>
+      <div class="balance-grid"><article><small>الرصيد المتاح</small><b id="availableBalance">—</b></article><article><small>الرصيد المحجوز في الضمان</small><b id="escrowBalance">—</b></article><article><small>الكاش باك المتراكم</small><b id="cashbackBalance">—</b></article></div>
+      <p id="balanceNote" class="small-note">الرصيد يعرض بعد تشغيل خدمات الخادم وإنشاء محفظتك.</p>
+    </section>
+    <section class="panel history-panel ledger-panel"><div class="history-heading"><div><span class="eyebrow">LEDGER ACTIVITY</span><h2>آخر حركات المحفظة</h2></div><span class="small-note">سجل للقراءة فقط</span></div><div class="table-wrap"><table><thead><tr><th>الحساب</th><th>الحركة</th><th>المبلغ</th><th>النوع</th><th>التاريخ</th></tr></thead><tbody id="ledgerRows"><tr><td colspan="5" class="empty">سجّل الدخول لعرض الحركات.</td></tr></tbody></table></div></section>
+    <section class="content-grid">
+      <article class="panel form-panel">
+        <span class="eyebrow">NEW REQUEST</span>
+        <h2>إنشاء طلب جديد</h2>
+        <form id="walletForm">
+          <label>نوع الطلب
+            <select id="requestType" required>
+              <option value="deposit">إيداع</option>
+              <option value="withdrawal">سحب</option>
+            </select>
+          </label>
+          <label>المبلغ المطلوب
+            <div class="amount-input"><input id="amount" type="number" min="1" step="0.01" placeholder="مثال: 500" required><span>EGP</span></div>
+          </label>
+          <label>طريقة / بيانات التحويل (اختياري)
+            <input id="paymentInfo" maxlength="180" placeholder="اكتب وسيلة التحويل أو آخر 4 أرقام مرجعية فقط">
+          </label>
+          <label id="receiptLabel">إيصال التحويل (اختياري للإيداع فقط)
+            <input id="receiptFile" type="file" accept="image/jpeg,image/png,application/pdf">
+          </label>
+          <small class="small-note">الملف لا يتجاوز 10 ميجابايت. رفع الإيصال يتطلب تفعيل Firebase Storage على خطة تدعم التخزين.</small>
+          <label>ملاحظات
+            <textarea id="note" maxlength="500" rows="3" placeholder="أي تفاصيل تساعد فريق المراجعة"></textarea>
+          </label>
+          <button class="btn full" id="submitBtn" type="submit">إرسال الطلب للمراجعة</button>
+          <p id="formMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+
+      <article class="panel details-panel">
+        <span class="eyebrow">WALLET POLICY</span>
+        <h2>قواعد المحفظة المبدئية</h2>
+        <div class="policy-row"><span class="policy-icon">↗</span><div><b>الإيداع والسحب</b><p>لا توجد رسوم إيداع أو سحب وفق السياسة المبدئية.</p></div></div>
+        <div class="policy-row"><span class="policy-icon">10%</span><div><b>عمولة المنصة</b><p>عمولة مبدئية على العمليات المؤهلة من مقدم الخدمة أو التاجر.</p></div></div>
+        <div class="policy-row"><span class="policy-icon">1%</span><div><b>مكافأة العميل</b><p>استرداد مبدئي على العمليات المؤهلة الناجحة فقط، وفق شروط النظام النهائي.</p></div></div>
+        <p class="policy-footnote">النسب المعروضة سياسة متفق عليها مبدئيًا وليست خصومات أو إضافات منفذة في هذه الصفحة.</p>
+      </article>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="history-heading"><div><span class="eyebrow">REQUEST ACTIVITY</span><h2>سجل طلباتي</h2></div><button class="btn outline" id="refreshBtn">تحديث السجل</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>النوع</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الطلب</th><th>ملاحظات</th></tr></thead>
+        <tbody id="requestRows"><tr><td colspan="5" class="empty">سجّل الدخول لعرض طلباتك.</td></tr></tbody>
+      </table></div>
+      <p class="small-note">تظهر الطلبات المرتبطة بحسابك فقط. القرار النهائي والتسوية يحتاجان لوحة إدارة وخادمًا موثوقًا.</p>
+    </section>
+  </main>
+
+  <footer><span>رفيق — رعاية تجمعنا</span><a href="./index.html">العودة للرئيسية</a></footer>
+
+  <dialog id="authDialog">
+    <form method="dialog" class="close"><button aria-label="إغلاق">×</button></form>
+    <div class="dialog-content">
+      <span class="eyebrow">RAFIQ ACCOUNT</span><h2>تسجيل الدخول</h2>
+      <p>استخدم صفحة الحساب الرئيسية لتسجيل الدخول، أو أكمل باستخدام Google.</p>
+      <button id="dialogGoogleBtn" class="btn full" type="button">المتابعة باستخدام Google</button>
+      <a class="text-link" href="./index.html">فتح صفحة تسجيل الدخول الكاملة</a>
+      <p class="message" id="authMessage" role="status"></p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/wallet-page.js"></script>
+<script type="module" src="./js/branding.js"></script>
+</body>
+</html>

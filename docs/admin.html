@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <title>إدارة رفيق | لوحة التحكم</title>
+  <link rel="stylesheet" href="./css/admin.css">
+  <link rel="stylesheet" href="./css/branding.css">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#123b35">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/favicon-64.png" type="image/png">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">🐾 رفيق <small>لوحة الإدارة</small></a>
+    <nav><a href="./index.html">الرئيسية</a><a href="./services.html">الخدمات</a><a href="./care.html">التبني والرعاية</a><a href="./inbox.html">المحادثات</a><a href="./wallet.html">المحفظة</a></nav>
+    <button id="logoutBtn" class="btn outline">تسجيل الخروج</button>
+  </header>
+  <main>
+    <section class="heading">
+      <span class="eyebrow">RAFIQ CONTROL CENTER</span>
+      <h1>إدارة المنصة</h1>
+      <p>مراجعة طلبات الأنشطة والمحفظة. الوصول لهذه الصفحة يتطلب صلاحية إدارة موثوقة من Firebase Custom Claims.</p>
+    </section>
+    <section id="accessDenied" class="panel warning hidden">
+      <h2>لا توجد صلاحية دخول</h2>
+      <p>هذا الحساب ليس مديرًا معتمدًا. لا يمكن تفعيل صلاحية الإدارة من واجهة الموقع أو بتغيير البريد الإلكتروني.</p>
+      <p>يجب على مالك المشروع تعيين Custom Claim باسم <code>admin: true</code> باستخدام Firebase Admin SDK من بيئة آمنة.</p>
+    </section>
+    <section id="adminContent" class="hidden">
+      <div class="stats">
+        <article class="stat"><small>طلبات مقدمي الخدمة المعلقة</small><b id="providerCount">—</b></article>
+        <article class="stat"><small>طلبات المحفظة المعلقة</small><b id="walletCount">—</b></article>
+      </div>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">PARTNER APPLICATIONS</span><h2>طلبات مقدمي الخدمات</h2></div><button class="btn outline" id="refreshProviders">تحديث</button></div>
+        <div id="providerApplications" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">WALLET REQUESTS</span><h2>طلبات المحفظة</h2></div><button class="btn outline" id="refreshWallet">تحديث</button></div>
+        <div class="table-wrap"><table><thead><tr><th>المستخدم</th><th>النوع</th><th>المبلغ</th><th>الحالة</th><th>إجراء المراجعة</th></tr></thead><tbody id="walletApplications"><tr><td colspan="5" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+        <p class="footnote">تغيير حالة الطلب لا ينفذ تحويلًا ماليًا ولا يغير الرصيد. التسوية المالية تحتاج نظامًا خلفيًا مستقلًا.</p>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">ACTIVITY REQUESTS</span><h2>طلبات إضافة نشاط</h2></div><button class="btn outline" id="refreshActivities">تحديث</button></div>
+        <div id="activityApplications" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">ADOPTION REVIEW</span><h2>إعلانات التبني</h2></div><button class="btn outline" id="refreshAdoptions">تحديث</button></div>
+        <div id="adoptionQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">HOSTING REQUESTS</span><h2>طلبات الاستضافة</h2></div><button class="btn outline" id="refreshHosting">تحديث</button></div>
+        <div id="hostingQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">EMERGENCY REQUESTS</span><h2>بلاغات المساعدة الطارئة</h2></div><button class="btn outline" id="refreshEmergencies">تحديث</button></div>
+        <div id="emergencyQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+        <p class="footnote">هذه قائمة طلبات مسجلة وليست خدمة إنقاذ فورية أو ضمانًا للاستجابة.</p>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">IN-KIND DONATIONS</span><h2>التبرعات العينية</h2></div><button class="btn outline" id="refreshDonations">تحديث</button></div>
+        <div id="donationsQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">IDENTITY REVIEW</span><h2>طلبات توثيق الهوية</h2></div><button class="btn outline" id="refreshKyc">تحديث</button></div>
+        <div id="kycQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+        <p class="footnote">المراجعة البشرية فقط: افتح المستندات من روابط مؤقتة، وتحقق من السن والهوية قبل اعتماد التوثيق. لا يوجد OCR أو تعرف بيومتري.</p>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">DISPUTE CENTER</span><h2>مركز النزاعات</h2></div><button class="btn outline" id="refreshDisputes">تحديث</button></div>
+        <div id="disputeQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">CATALOG REVIEW</span><h2>مراجعة المنتجات</h2></div><button class="btn outline" id="refreshProducts">تحديث</button></div>
+        <div id="productQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">CUSTOMER SUPPORT</span><h2>تذاكر الدعم</h2></div><button class="btn outline" id="refreshSupport">تحديث</button></div>
+        <div id="supportQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">SIGNED CONTRACTS</span><h2>تفعيل العقود بعد رفع النسخة الموقعة</h2></div><button class="btn outline" id="refreshContracts">تحديث</button></div>
+        <div id="contractQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+        <p class="footnote">لا يُفعّل العقد إلا بعد إقرار جميع الأطراف باستلام المسودة ورفع نسخة موقعة يدويًا. فحص التوقيع القانوني لا يتم آليًا.</p>
+      </section>
+      <section class="panel" id="staffPanel">
+        <div class="section-head"><div><span class="eyebrow">STAFF ACCESS</span><h2>إدارة صلاحيات الموظفين</h2></div></div>
+        <form id="staffForm" class="admin-form">
+          <label>UID الموظف<input id="staffUid" required minlength="5" maxlength="180" placeholder="Firebase Authentication UID"></label>
+          <div class="permission-grid">
+            <label><input type="checkbox" name="staffPermission" value="application_review"> مراجعة الطلبات</label>
+            <label><input type="checkbox" name="staffPermission" value="finance_review"> مراجعة مالية</label>
+            <label><input type="checkbox" name="staffPermission" value="finance_payout"> تسجيل الصرف الخارجي</label>
+            <label><input type="checkbox" name="staffPermission" value="dispute_resolution"> فض النزاعات</label>
+            <label><input type="checkbox" name="staffPermission" value="kyc_review"> توثيق الهوية</label>
+            <label><input type="checkbox" name="staffPermission" value="catalog_review"> مراجعة المتجر</label>
+            <label><input type="checkbox" name="staffPermission" value="support_review"> خدمة العملاء</label>
+            <label><input type="checkbox" name="staffPermission" value="audit_read"> قراءة سجل التدقيق</label>
+            <label><input type="checkbox" name="staffPermission" value="settings_manage"> إعدادات المنصة</label>
+            <label><input type="checkbox" name="staffPermission" value="contracts_review"> مراجعة العقود</label>
+            <label><input type="checkbox" name="staffPermission" value="user_moderation"> إدارة الحسابات</label>
+          </div>
+          <label class="inline-check"><input id="staffActive" type="checkbox" checked> حساب موظف نشط</label>
+          <button class="btn" type="submit">حفظ صلاحيات الموظف</button>
+        </form>
+        <p class="footnote">هذا القسم مخصص لرئيس مجلس الإدارة فقط. صلاحيات الموظف تُحمّل عند تجديد تسجيل الدخول.</p>
+      </section>
+      <section class="panel" id="moderationPanel">
+        <div class="section-head"><div><span class="eyebrow">ACCOUNT SAFETY</span><h2>إيقاف أو مراجعة حساب</h2></div></div>
+        <form id="moderationForm" class="admin-form">
+          <label>UID الحساب<input id="moderationUid" required minlength="5" maxlength="180" placeholder="Firebase Authentication UID"></label>
+          <label>الحالة<select id="moderationStatus"><option value="active">نشط</option><option value="under_review">قيد المراجعة</option><option value="suspended">موقوف</option></select></label>
+          <label>سبب القرار<input id="moderationReason" maxlength="500" required placeholder="سبب واضح موثق"></label>
+          <button class="btn danger" type="submit">تحديث حالة الحساب</button>
+        </form>
+      </section>
+      <section class="panel" id="publicPlatformSettingsPanel">
+        <div class="section-head"><div><span class="eyebrow">PUBLIC PLATFORM SETTINGS</span><h2>إعدادات الظهور والروابط</h2></div></div>
+        <form id="publicPlatformSettingsForm" class="admin-form">
+          <label class="inline-check"><input id="enableIndividualRescuers" type="checkbox"> تفعيل المنقذين الأفراد (أشخاص يرعون حيوانات في منازلهم)</label>
+          <p class="footnote">عند إيقاف الخيار يختفي الدليل وخيار التسجيل والتبرع للمنقذين الأفراد. لا يؤثر ذلك على خدمة الاستضافة العادية أو الملاجئ.</p>
+          <label>رابط صفحة Facebook الرسمية<input id="facebookPageUrl" type="url" maxlength="300" placeholder="https://www.facebook.com/yourpage"></label>
+          <button class="btn" type="submit">حفظ إعدادات الظهور والروابط</button>
+        </form>
+        <p class="footnote">يمكن حفظ هذه الإعدادات مباشرة في Firestore على خطة Spark، بشرط أن يكون حسابك لديه Custom Claim بصلاحية settings_manage.</p>
+      </section>
+      <section class="panel" id="paymentAccountsPanel">
+        <div class="section-head"><div><span class="eyebrow">PAYMENT DESTINATIONS</span><h2>بيانات استقبال التحويلات</h2></div></div>
+        <form id="paymentAccountsForm" class="admin-form">
+          <label>اسم محفظة التحويل<input id="accountWalletName" maxlength="120"></label>
+          <label>رقم المحفظة<input id="accountWalletNumber" maxlength="80"></label>
+          <label>عنوان InstaPay<input id="accountInstaPay" maxlength="120"></label>
+          <label>اسم البنك<input id="accountBank" maxlength="120"></label>
+          <label>IBAN<input id="accountIban" maxlength="60"></label>
+          <button class="btn" type="submit">حفظ بيانات التحويل</button>
+        </form>
+        <p class="footnote">لا تدخل كلمات مرور أو بيانات دخول الحسابات البنكية. اعرض فقط بيانات استقبال التحويل المخصصة للمنصة.</p>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">SYSTEM HEALTH</span><h2>مراقبة الخدمة</h2></div><button class="btn outline" id="runHealth">فحص الاتصال</button></div>
+        <p id="healthStatus" class="muted">لم يتم الفحص بعد.</p>
+        <p class="footnote">هذا فحص لخدمة Cloud Functions فقط، ولا يمثل اختبار ضغط أو ضمان توافر كامل للنظام.</p>
+      </section>
+    </section>
+  </main>
+  <footer>رفيق — لوحة إدارة داخلية</footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/admin-page.js"></script>
+<script type="module" src="./js/branding.js"></script>
+</body>
+</html>
