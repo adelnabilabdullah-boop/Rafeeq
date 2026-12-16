@@ -1,6 +1,6 @@
 import {
   configured, auth, db, onAuthStateChanged, signOut,
-  collection, query, where, getDocs, doc, getDoc, setDoc, serverTimestamp, storage, ref, uploadBytesResumable, firebaseConfig, writeBatch
+  collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, serverTimestamp, storage, ref, uploadBytesResumable, firebaseConfig, writeBatch
 } from "./firebase.js";
 import {callBackend,formatMoney,friendlyError} from "./backend.js";
 
@@ -21,7 +21,7 @@ function canAdmin(permission){
 }
 function showPermissionPanels(){
   const mappings={
-    refreshProviders:"application_review",refreshActivities:"application_review",refreshAdoptions:"application_review",
+    refreshProviders:"application_review",refreshActivities:"application_review",refreshAdoptions:"application_review",refreshAdultPublishers:"application_review",
     refreshHosting:"application_review",refreshEmergencies:"application_review",refreshDonations:"application_review",
     refreshWallet:"finance_review",refreshKyc:"kyc_review",refreshDisputes:"dispute_resolution",
     refreshProducts:"catalog_review",refreshSupport:"support_review",refreshContracts:"contracts_review"
@@ -140,8 +140,35 @@ async function updateCareQueue(collectionName,id,decision,hostSelector,emptyText
 function careActions(id,approveLabel="تمت المراجعة"){
   return `<div class="item-actions"><button class="btn" data-queue-id="${esc(id)}" data-queue-status="reviewed">${approveLabel}</button><button class="btn danger" data-queue-id="${esc(id)}" data-queue-status="rejected">رفض</button></div>`;
 }
+async function loadAdultPublisherQueue(){
+  const host=$("#adultPublisherQueue");host.innerHTML='<p class="muted">جاري التحميل...</p>';
+  try{
+    const items=await getPending("adoptionPublisherRequests");
+    host.innerHTML=items.length?items.map(x=>`<article class="item"><div><h3>طلب أهلية نشر — ${esc(x.userId)}</h3><p>تاريخ الميلاد المقدم: ${esc(x.dateOfBirth||"غير متاح")}</p><p>إقرار 18+: ${x.adultAttestation===true?"نعم":"لا"}</p><small>يجب التحقق اليدوي من السن قبل الاعتماد.</small></div><div class="item-actions"><button class="btn" data-adult-approve="${esc(x.id)}" data-user="${esc(x.userId)}">اعتماد بعد التحقق</button><button class="btn danger" data-adult-reject="${esc(x.id)}">رفض</button></div></article>`).join(""):'<p class="muted">لا توجد طلبات أهلية معلقة.</p>';
+    host.querySelectorAll("[data-adult-approve]").forEach(b=>b.addEventListener("click",()=>reviewAdultPublisher(b.dataset.adultApprove,b.dataset.user,true)));
+    host.querySelectorAll("[data-adult-reject]").forEach(b=>b.addEventListener("click",()=>reviewAdultPublisher(b.dataset.adultReject,"",false)));
+  }catch(e){console.error(e);host.innerHTML='<p class="muted">تعذر تحميل طلبات أهلية النشر.</p>';}
+}
+async function reviewAdultPublisher(requestId,userId,approved){
+  const note=prompt(approved?"اكتب ملاحظة توضح كيف تحققت يدويًا من بلوغ المستخدم 18 سنة (لا تكتب رقم الهوية).":"اكتب سبب رفض الطلب:");
+  if(!note||note.trim().length<8)return toast("اكتب ملاحظة مراجعة لا تقل عن 8 أحرف.");
+  if(approved&&!confirm("هل تحققت فعليًا من مستند موثوق يثبت أن صاحب الحساب بالغ 18 سنة أو أكثر؟"))return;
+  try{const batch=writeBatch(db);batch.update(doc(db,"adoptionPublisherRequests",requestId),{status:approved?"approved":"rejected",reviewedAt:serverTimestamp(),reviewedBy:adminUser.uid,reviewNote:note.trim().slice(0,500)});if(approved)batch.update(doc(db,"users",userId),{adoptionPublisherEnabled:true,adoptionPublisherReviewedAt:serverTimestamp(),adoptionPublisherReviewedBy:adminUser.uid});await batch.commit();toast(approved?"تم تفعيل صلاحية النشر بعد المراجعة.":"تم رفض الطلب.");loadAdultPublisherQueue();}catch(e){console.error(e);toast(friendlyError(e));}
+}
 async function loadAdoptionQueue(){
-  await loadCareQueue("adoptionListings","#adoptionQueue","لا توجد إعلانات تبنٍّ معلقة.",x=>`<article class="item"><div><span class="tag">${esc(x.species)}</span><h3>${esc(x.petName)}</h3><p>📍 ${esc(x.city)} · العمر: ${esc(x.age||"غير محدد")}</p><p>${esc(x.description||"")}</p></div><div class="item-actions"><button class="btn" data-queue-id="${esc(x.id)}" data-queue-status="approved">موافقة ونشر</button><button class="btn danger" data-queue-id="${esc(x.id)}" data-queue-status="rejected">رفض</button></div></article>`);
+  const host=$("#adoptionQueue");host.innerHTML='<p class="muted">جاري التحميل...</p>';
+  try{
+    const items=await getPending("adoptionListings");
+    const cards=await Promise.all(items.map(async x=>{let photos=[];try{const ps=await getDocs(query(collection(db,"adoptionListings",x.id,"photos")));photos=ps.docs.map(d=>d.data().dataUrl).filter(v=>typeof v==="string"&&v.startsWith("data:image/jpeg;base64,"));}catch(e){console.warn(e);}const gallery=photos.length?`<div class="photo-preview">${photos.map((src,i)=>`<img src="${src}" alt="صورة التبني ${i+1}" loading="lazy">`).join("")}</div>`:'<small>لا توجد صور محفوظة.</small>';return `<article class="item"><div>${gallery}<span class="tag">${esc(x.species)}</span><h3>${esc(x.petName)}</h3><p>📍 ${esc(x.city)} · العمر: ${esc(x.age||"غير محدد")}</p><p>${esc(x.description||"")}</p><small>المالك: ${esc(x.ownerId)} · الصور: ${photos.length}</small></div><div class="item-actions"><button class="btn" data-adoption-approve="${esc(x.id)}">موافقة ونشر</button><button class="btn danger" data-adoption-reject="${esc(x.id)}">رفض</button></div></article>`;}));
+    host.innerHTML=cards.length?cards.join(""):'<p class="muted">لا توجد إعلانات تبنٍّ معلقة.</p>';
+    host.querySelectorAll("[data-adoption-approve]").forEach(b=>b.addEventListener("click",()=>reviewSparkAdoption(b.dataset.adoptionApprove,"approved")));
+    host.querySelectorAll("[data-adoption-reject]").forEach(b=>b.addEventListener("click",()=>reviewSparkAdoption(b.dataset.adoptionReject,"rejected")));
+  }catch(e){console.error(e);host.innerHTML='<p class="muted">تعذر تحميل إعلانات التبني. تحقق من صلاحية application_review.</p>';}
+}
+async function reviewSparkAdoption(id,decision){
+  const note=prompt(decision==="approved"?"ملاحظة مراجعة الإعلان (اختياري):":"سبب رفض الإعلان:")||"";
+  if(decision==="rejected"&&note.trim().length<5)return toast("اكتب سبب الرفض.");
+  try{await updateDoc(doc(db,"adoptionListings",id),{status:decision,reviewedAt:serverTimestamp(),reviewedBy:adminUser.uid,reviewNote:note.trim().slice(0,500)});toast(decision==="approved"?"تم نشر إعلان التبني.":"تم رفض إعلان التبني.");loadAdoptionQueue();}catch(e){console.error(e);toast(friendlyError(e));}
 }
 async function loadHostingQueue(){
   await loadCareQueue("hostingRequests","#hostingQueue","لا توجد طلبات استضافة معلقة.",x=>`<article class="item"><div><h3>${esc(x.petName)} · ${esc(x.species)}</h3><p>📍 ${esc(x.city)} · ${esc(x.startDate)} إلى ${esc(x.endDate)}</p><p>${esc(x.details||"")}</p></div>${careActions(x.id)}</article>`);
@@ -222,7 +249,7 @@ async function runHealth(){const e=$("#healthStatus");e.textContent="جاري ف
 
 async function refreshAll(){
   const jobs=[];
-  if(canAdmin("application_review"))jobs.push(loadProviderApps(),loadActivityApps(),loadAdoptionQueue(),loadHostingQueue(),loadEmergencyQueue(),loadDonationsQueue());
+  if(canAdmin("application_review"))jobs.push(loadProviderApps(),loadActivityApps(),loadAdultPublisherQueue(),loadAdoptionQueue(),loadHostingQueue(),loadEmergencyQueue(),loadDonationsQueue());
   if(canAdmin("finance_review")||canAdmin("finance_payout"))jobs.push(loadWalletRequests());
   if(canAdmin("kyc_review")||canAdmin("application_review"))jobs.push(loadKycQueue());
   if(canAdmin("dispute_resolution"))jobs.push(loadDisputes());
@@ -237,6 +264,7 @@ function bind(){
   $("#refreshWallet").addEventListener("click",loadWalletRequests);
   $("#refreshActivities").addEventListener("click",loadActivityApps);
   $("#refreshAdoptions").addEventListener("click",loadAdoptionQueue);
+  $("#refreshAdultPublishers").addEventListener("click",loadAdultPublisherQueue);
   $("#refreshHosting").addEventListener("click",loadHostingQueue);
   $("#refreshEmergencies").addEventListener("click",loadEmergencyQueue);
   $("#refreshDonations").addEventListener("click",loadDonationsQueue);

@@ -1,5 +1,5 @@
 export const RAFEEQ = Object.freeze({
-  version: "6.1.2",
+  version: "6.1.5",
   projectId: "rafeeq-8bac9",
   functionsRegion: "europe-west1",
   localeDefault: "ar-EG",

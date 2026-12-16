@@ -8,3 +8,13 @@ async function loadPublicSettings(){let cfg={individualRescuersEnabled:false,fac
  document.documentElement.dataset.individualRescuers=cfg.individualRescuersEnabled===true?"on":"off";document.documentElement.dataset.backendMode="spark";
 }
 setBrandMarks();loadPublicSettings();
+
+// Force the browser to check for the current app shell after each release.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=6.1.5", { updateViaCache: "none" });
+      await registration.update();
+    } catch (error) { console.warn("Rafeeq service worker update check failed:", error); }
+  }, { once: true });
+}

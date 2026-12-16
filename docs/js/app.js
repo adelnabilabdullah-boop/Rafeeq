@@ -1,5 +1,5 @@
 import {
-  configured, auth, db, GoogleAuthProvider, signInWithPopup,
+  configured, auth, db, authPersistenceReady, GoogleAuthProvider, signInWithPopup,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile,
   doc, getDoc, setDoc, serverTimestamp, addDoc, collection, firebaseConfig
@@ -7,7 +7,7 @@ import {
 import { callBackend } from "./backend.js";
 
 const $ = (selector) => document.querySelector(selector);
-const state = { language: "ar", authMode: "login", user: null, busy: false };
+const state = { language: localStorage.getItem("rafeeq-language") === "en" ? "en" : "ar", authMode: "login", user: null, busy: false };
 
 const translations = {
   ar: {
@@ -19,13 +19,13 @@ const translations = {
     phaseNotice:"هذه بطاقات تعريفية للخدمات المخطط لها؛ بعض الخدمات لم تُفعّل تشغيليًا بعد.",forEveryone:"لأصحاب الحيوانات ومقدمي الخدمات",joinTitle:"مكان واحد يقرّب مجتمع رعاية الحيوانات.",
     joinText:"أنشئ حسابك، وبعدها يمكنك تقديم طلب لإضافة نشاطك إلى مجتمع رفيق.",applyActivity:"اطلب إضافة نشاطك",walletEyebrow:"إدارة الطلبات",walletTitle:"طلبات المحفظة",
     walletIntro:"يمكنك إرسال طلب للمراجعة. لا يتم تعديل أي رصيد من المتصفح.",walletPanelTitle:"محفظة رفيق",walletPanelText:"إيداع وسحب بطلبات مراجعة آمنة، بعد استكمال الأنظمة المالية الموثوقة.",
-    walletRequest:"إنشاء طلب",rights:"جميع الحقوق محفوظة.",fullName:"الاسم بالكامل",email:"البريد الإلكتروني",password:"كلمة المرور",google:"المتابعة باستخدام Google",
+    walletRequest:"إنشاء طلب",rights:"جميع الحقوق محفوظة.",fullName:"الاسم بالكامل",email:"البريد الإلكتروني",password:"كلمة المرور",address:"عنوان النشاط / الاستلام",google:"المتابعة باستخدام Google",
     forgot:"نسيت كلمة المرور؟",activityFormTitle:"طلب إضافة نشاط",activityType:"نوع النشاط",businessName:"اسم النشاط",phone:"رقم التواصل",city:"المدينة",details:"تفاصيل إضافية",
     sendRequest:"إرسال الطلب",walletRequestTitle:"طلب محفظة جديد",requestType:"نوع الطلب",amount:"المبلغ",note:"ملاحظات",
     login:"تسجيل الدخول",register:"إنشاء حساب",welcome:"أهلاً بيك في رفيق",nameRequired:"اكتب اسمك بالكامل.",authRequired:"سجّل الدخول أولاً.",configMissing:"إعداد Firebase غير مكتمل. افتح firebase-config.js وضع إعدادات مشروعك.",
     loginSuccess:"تم تسجيل الدخول بنجاح.",registerSuccess:"تم إنشاء الحساب بنجاح.",resetSent:"تم إرسال رابط استعادة كلمة المرور إلى بريدك.",requestSent:"تم إرسال طلبك للمراجعة.",
     genericError:"حصلت مشكلة. راجع البيانات وحاول مرة أخرى.",emailInUse:"البريد الإلكتروني مستخدم بالفعل.",invalidCredential:"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-    weakPassword:"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",popupClosed:"تم إغلاق نافذة Google قبل إكمال الدخول.",profileWarning:"تم تسجيل الدخول، لكن تعذر حفظ ملف الحساب. راجع قواعد Firestore.",
+    weakPassword:"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",invalidEmail:"صيغة البريد الإلكتروني غير صحيحة.",missingPassword:"اكتب كلمة المرور.",userDisabled:"هذا الحساب موقوف من Firebase. تواصل مع الإدارة.",tooManyRequests:"تمت محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",networkFailed:"تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت وحاول مرة أخرى.",providerDisabled:"تسجيل الدخول بهذه الطريقة غير مفعّل في Firebase Authentication.",unauthorizedDomain:"رابط الموقع غير مسموح به في Firebase. أضف نطاق GitHub Pages إلى Authorized domains.",invalidApiKey:"مفتاح Firebase API غير صحيح أو غير صالح لهذا المشروع. راجع firebase-config.js.",authConfiguration:"إعداد Firebase Authentication غير مكتمل لهذا المشروع.",authInternalError:"حدث خطأ داخلي في Firebase Authentication. راجع إعدادات المشروع وحاول لاحقًا.",differentCredential:"هذا البريد مرتبط بطريقة دخول أخرى. جرّب Google أو استعادة كلمة المرور.",popupClosed:"تم إغلاق نافذة Google قبل إكمال الدخول.",popupBlocked:"المتصفح منع نافذة Google المنبثقة. اسمح بالنوافذ المنبثقة أو جرّب المتصفح الأساسي.",profileWarning:"تم تسجيل الدخول، لكن تعذر حفظ ملف الحساب. راجع قواعد Firestore.",
     signedAs:"أنت مسجل الدخول",logoutDone:"تم تسجيل الخروج.",amountInvalid:"أدخل مبلغًا صحيحًا أكبر من صفر."
   },
   en: {
@@ -37,13 +37,13 @@ const translations = {
     phaseNotice:"These are introductory service cards; some services are not operational yet.",forEveryone:"For pet owners and service providers",joinTitle:"One place bringing the pet-care community closer.",
     joinText:"Create an account, then apply to add your business to the Rafeeq community.",applyActivity:"Apply to add a business",walletEyebrow:"Request management",walletTitle:"Wallet requests",
     walletIntro:"You can submit a request for review. No balance is changed from the browser.",walletPanelTitle:"Rafeeq Wallet",walletPanelText:"Deposit and withdrawal requests, pending trusted financial systems.",
-    walletRequest:"Create request",rights:"All rights reserved.",fullName:"Full name",email:"Email address",password:"Password",google:"Continue with Google",
+    walletRequest:"Create request",rights:"All rights reserved.",fullName:"Full name",email:"Email address",password:"Password",address:"Business / receiving address",google:"Continue with Google",
     forgot:"Forgot password?",activityFormTitle:"Business application",activityType:"Business type",businessName:"Business name",phone:"Contact phone",city:"City",details:"Additional details",
     sendRequest:"Submit request",walletRequestTitle:"New wallet request",requestType:"Request type",amount:"Amount",note:"Note",
     login:"Sign in",register:"Create account",welcome:"Welcome to Rafeeq",nameRequired:"Enter your full name.",authRequired:"Please sign in first.",configMissing:"Firebase is not configured. Update firebase-config.js.",
     loginSuccess:"Signed in successfully.",registerSuccess:"Account created successfully.",resetSent:"Password reset email sent.",requestSent:"Your request was submitted for review.",
     genericError:"Something went wrong. Check your details and try again.",emailInUse:"This email is already in use.",invalidCredential:"Email or password is incorrect.",
-    weakPassword:"Password is too weak; use at least 6 characters.",popupClosed:"Google sign-in was closed before completion.",profileWarning:"Signed in, but the profile could not be saved. Check Firestore rules.",
+    weakPassword:"Password is too weak; use at least 6 characters.",invalidEmail:"The email address format is invalid.",missingPassword:"Enter your password.",userDisabled:"This Firebase account is disabled. Contact the platform administrator.",tooManyRequests:"Too many attempts. Wait a while and try again.",networkFailed:"Could not reach Firebase Authentication. Check your internet connection.",providerDisabled:"This sign-in provider is disabled in Firebase Authentication.",unauthorizedDomain:"This website domain is not authorized in Firebase. Add the GitHub Pages domain to Authorized domains.",invalidApiKey:"The Firebase API key is invalid for this project. Check firebase-config.js.",authConfiguration:"Firebase Authentication is not configured for this project.",authInternalError:"Firebase Authentication returned an internal error. Review the project setup and retry.",differentCredential:"This email uses another sign-in method. Try Google or password reset.",popupClosed:"Google sign-in was closed before completion.",popupBlocked:"Your browser blocked the Google sign-in popup. Allow popups or try your main browser.",profileWarning:"Signed in, but the profile could not be saved. Check Firestore rules.",
     signedAs:"Signed in",logoutDone:"Signed out.",amountInvalid:"Enter a valid amount greater than zero."
   }
 };
@@ -58,6 +58,8 @@ function toast(message) {
   window.setTimeout(() => el.classList.remove("show"), 2800);
 }
 function renderLanguage() {
+  localStorage.setItem("rafeeq-language", state.language);
+  window.dispatchEvent(new CustomEvent("rafeeq:language-change", { detail: { language: state.language } }));
   document.documentElement.lang = state.language;
   document.documentElement.dir = state.language === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach(el => {
@@ -92,15 +94,40 @@ function updateUserUI(user) {
   else $("#authOpenBtn").textContent = t("signIn");
 }
 function authError(error) {
+  const code = String(error?.code || "").toLowerCase();
   const map = {
     "auth/email-already-in-use":"emailInUse",
     "auth/invalid-credential":"invalidCredential",
+    "auth/invalid-login-credentials":"invalidCredential",
+    "auth/invalid-user-token":"invalidCredential",
     "auth/wrong-password":"invalidCredential",
     "auth/user-not-found":"invalidCredential",
     "auth/weak-password":"weakPassword",
-    "auth/popup-closed-by-user":"popupClosed"
+    "auth/popup-closed-by-user":"popupClosed",
+    "auth/invalid-email":"invalidEmail",
+    "auth/missing-password":"missingPassword",
+    "auth/user-disabled":"userDisabled",
+    "auth/too-many-requests":"tooManyRequests",
+    "auth/network-request-failed":"networkFailed",
+    "auth/operation-not-allowed":"providerDisabled",
+    "auth/unauthorized-domain":"unauthorizedDomain",
+    "auth/app-not-authorized":"unauthorizedDomain",
+    "auth/auth-domain-config-required":"authConfiguration",
+    "auth/popup-blocked":"popupBlocked",
+    "auth/cancelled-popup-request":"popupClosed",
+    "auth/invalid-api-key":"invalidApiKey",
+    "auth/configuration-not-found":"authConfiguration",
+    "auth/admin-restricted-operation":"providerDisabled",
+    "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"invalidApiKey",
+    "auth/requests-to-this-api-identitytoolkit-method-are-blocked.":"authConfiguration",
+    "auth/internal-error":"authInternalError",
+    "auth/account-exists-with-different-credential":"differentCredential"
   };
-  return t(map[error?.code] || "genericError");
+  if (map[code]) return `${t(map[code])}${code ? ` [${code}]` : ""}`;
+  const raw = String(error?.message || "").replace(/https?:\/\/\S+/g, "").slice(0, 180);
+  return state.language === "ar"
+    ? `${t("genericError")} رمز التشخيص: ${code || "غير متاح"}${raw ? ` — ${raw}` : ""}`
+    : `${t("genericError")} Diagnostic code: ${code || "unavailable"}${raw ? ` — ${raw}` : ""}`;
 }
 async function ensureProfile(user) {
   const ref = doc(db, "users", user.uid);
@@ -120,44 +147,54 @@ async function ensureProfile(user) {
 async function handleAuthSubmit(event) {
   event.preventDefault();
   if (!configured) return setMessage($("#authMessage"), t("configMissing"), true);
-  const email = $("#authEmail").value.trim();
+  const email = $("#authEmail").value.trim().toLowerCase();
   const password = $("#authPassword").value;
   const name = $("#authName").value.trim();
   const button = $("#authSubmit");
   button.disabled = true;
   try {
+    await authPersistenceReady;
+    auth.languageCode = state.language === "ar" ? "ar" : "en";
     if (state.authMode === "register") {
       if (!name) throw new Error("name-required");
       const credential = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(credential.user, { displayName: name });
-      try { await ensureProfile(credential.user); }
-      catch (profileError) { console.error("Profile write failed:", profileError); setMessage($("#authMessage"), t("profileWarning"), true); return; }
-      $("#authDialog").close(); toast(t("registerSuccess"));
+      let profileSaved = true;
+      try {
+        await updateProfile(credential.user, { displayName: name });
+        await ensureProfile(credential.user);
+      } catch (profileError) { profileSaved = false; console.error("Profile setup failed after successful account creation:", profileError); }
+      $("#authDialog").close();
+      toast(profileSaved ? t("registerSuccess") : (state.language === "ar" ? "تم إنشاء الحساب وتسجيل الدخول، لكن تعذر تجهيز ملف الحساب. بعض الخدمات قد تحتاج مراجعة الإدارة." : "Account created and signed in, but the profile could not be initialized. Some features may need administrator review."));
     } else {
       const credential = await signInWithEmailAndPassword(auth, email, password);
       try { await ensureProfile(credential.user); }
-      catch (profileError) { console.error("Profile check failed:", profileError); }
+      catch (profileError) { console.warn("Login succeeded; profile initialization is pending:", profileError?.code || profileError); }
       $("#authDialog").close(); toast(t("loginSuccess"));
     }
   } catch (error) {
+    console.error("Rafeeq sign-in / registration failed:", { code: error?.code, message: error?.message });
     setMessage($("#authMessage"), error.message === "name-required" ? t("nameRequired") : authError(error), true);
   } finally { button.disabled = false; }
 }
 async function googleSignIn() {
   if (!configured) return setMessage($("#authMessage"), t("configMissing"), true);
   try {
+    await authPersistenceReady;
+    auth.languageCode = state.language === "ar" ? "ar" : "en";
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
+    let profileSaved = true;
     try { await ensureProfile(result.user); }
-    catch (error) { console.error("Profile write failed:", error); setMessage($("#authMessage"), t("profileWarning"), true); return; }
-    $("#authDialog").close(); toast(t("loginSuccess"));
-  } catch (error) { setMessage($("#authMessage"), authError(error), true); }
+    catch (error) { profileSaved = false; console.error("Profile write failed after successful Google sign-in:", error); }
+    $("#authDialog").close();
+    toast(profileSaved ? t("loginSuccess") : (state.language === "ar" ? "تم تسجيل الدخول بنجاح، لكن تعذر تجهيز ملف الحساب. بعض الخدمات قد تحتاج مراجعة الإدارة." : "Signed in successfully, but the account profile could not be initialized. Some features may need administrator review."));
+  } catch (error) { console.error("Rafeeq Google sign-in failed:", { code: error?.code, message: error?.message }); setMessage($("#authMessage"), authError(error), true); }
 }
 async function resetPassword() {
   if (!configured) return setMessage($("#authMessage"), t("configMissing"), true);
   const email = $("#authEmail").value.trim();
   if (!email) return setMessage($("#authMessage"), state.language === "ar" ? "اكتب بريدك الإلكتروني أولاً." : "Enter your email first.", true);
-  try { await sendPasswordResetEmail(auth, email); setMessage($("#authMessage"), t("resetSent")); }
+  try { auth.languageCode = state.language === "ar" ? "ar" : "en"; await sendPasswordResetEmail(auth, email); setMessage($("#authMessage"), t("resetSent")); }
   catch (error) { setMessage($("#authMessage"), authError(error), true); }
 }
 function requireUser() {
@@ -246,9 +283,6 @@ function init() {
   } else {
     updateUserUI(null);
     console.warn("Firebase config is not set yet.");
-  }
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn));
   }
 }
 init();
