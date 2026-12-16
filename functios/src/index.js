@@ -107,7 +107,7 @@ function makeSerial(prefix) {
   return `${prefix}-${stamp}-${random}`;
 }
 
-exports.healthCheck = securedCall(async () => ({ ok: true, version: '6.1.3', serverTime: new Date().toISOString() }));
+exports.healthCheck = securedCall(async () => ({ ok: true, version: '6.1.5', serverTime: new Date().toISOString() }));
 
 exports.submitActivityApplication = securedCall(async request => {
   const uid = uidOf(request); requireAdultClaim(request); await requireAdultVerified(uid);
