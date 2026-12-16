@@ -12,6 +12,7 @@
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/favicon-64.png" type="image/png">
+  <link rel="stylesheet" href="./css/i18n.css">
 </head>
 <body>
   <header class="topbar">
@@ -49,7 +50,12 @@
         <div id="activityApplications" class="list"><p class="muted">جاري التحميل...</p></div>
       </section>
       <section class="panel">
-        <div class="section-head"><div><span class="eyebrow">ADOPTION REVIEW</span><h2>إعلانات التبني</h2></div><button class="btn outline" id="refreshAdoptions">تحديث</button></div>
+        <div class="section-head"><div><span class="eyebrow">ADOPTION PUBLISHER ELIGIBILITY</span><h2>طلبات أهلية نشر إعلانات التبني (18+)</h2></div><button class="btn outline" id="refreshAdultPublishers">تحديث</button></div>
+        <div id="adultPublisherQueue" class="list"><p class="muted">جاري التحميل...</p></div>
+        <p class="footnote">لا تعتمد الطلب لمجرد الإقرار. يلزم التحقق اليدوي من تاريخ الميلاد والسن خارج الموقع قبل التفعيل. لا ترفع مستندات الهوية إلى Firestore في هذا المسار المجاني.</p>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><span class="eyebrow">ADOPTION REVIEW</span><h2>إعلانات التبني وصورها</h2></div><button class="btn outline" id="refreshAdoptions">تحديث</button></div>
         <div id="adoptionQueue" class="list"><p class="muted">جاري التحميل...</p></div>
       </section>
       <section class="panel">
@@ -151,5 +157,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./js/admin-page.js"></script>
 <script type="module" src="./js/branding.js"></script>
+<script type="module" src="./js/i18n.js"></script>
 </body>
 </html>
