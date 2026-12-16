@@ -1,7 +1,7 @@
 {
   "name": "rafeeq-functions",
   "private": true,
-  "description": "Trusted backend for Rafeeq 6.1.3",
+  "description": "Trusted backend for Rafeeq 6.1.5",
   "main": "src/index.js",
   "engines": {
     "node": "22"
