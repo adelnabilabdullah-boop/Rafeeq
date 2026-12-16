@@ -19,8 +19,10 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.accountStatus == 'active'
         && request.resource.data.keys().hasOnly(['uid','displayName','email','preferredLanguage','createdAt','updatedAt','accountStatus']);
-      allow update: if owns(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','preferredLanguage','phone','country','governorate','updatedAt']);
+      allow update: if (owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','preferredLanguage','phone','country','governorate','updatedAt']))
+        || (can('application_review')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adoptionPublisherEnabled','adoptionPublisherReviewedAt','adoptionPublisherReviewedBy']));
       allow delete: if false;
       match /devices/{deviceId} {
         allow read: if owns(uid);
@@ -181,14 +183,95 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
       allow write: if false;
     }
-    // Adoption, hosting and public listings.
+    // Adult posting eligibility is approved by staff after an offline/manual age check.
+    match /adoptionPublisherRequests/{uid} {
+      allow read: if owns(uid) || can('application_review');
+      allow create: if owns(uid)
+        && request.resource.data.userId == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.adultAttestation == true
+        && request.resource.data.dateOfBirth is string
+        && request.resource.data.dateOfBirth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['userId','dateOfBirth','adultAttestation','status','createdAt','updatedAt']);
+      allow update: if can('application_review')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy','reviewNote'])
+        && request.resource.data.status in ['approved','rejected']
+        || (owns(uid) && resource.data.status == 'rejected'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.userId == uid
+          && request.resource.data.adultAttestation == true
+          && request.resource.data.dateOfBirth is string
+          && request.resource.data.dateOfBirth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['userId','dateOfBirth','adultAttestation','status','createdAt','updatedAt']));
+      allow delete: if false;
+    }
+
+    // Adoption photos are compressed into separate Firestore docs for Spark compatibility.
+    // Each image is capped below the 1 MiB Firestore document limit; this is not a bulk media store.
     match /adoptionListings/{id} {
       allow read: if resource.data.status == 'approved' || (signedIn() && (resource.data.ownerId == request.auth.uid || can('application_review')));
-      allow write: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus == 'active'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.adoptionPublisherEnabled == true
+        && request.resource.data.status == 'pending'
+        && request.resource.data.photoCount is int
+        && request.resource.data.photoCount >= 1 && request.resource.data.photoCount <= 4
+        && request.resource.data.petName is string && request.resource.data.petName.size() > 0
+        && request.resource.data.species is string && request.resource.data.species.size() > 0
+        && request.resource.data.city is string && request.resource.data.city.size() > 0
+        && request.resource.data.description is string && request.resource.data.description.size() >= 10
+        && request.resource.data.keys().hasOnly(['ownerId','petName','species','age','city','description','contactPreference','photoCount','status','createdAt','createdVia']);
+      allow update: if can('application_review')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy','reviewNote'])
+          && request.resource.data.status in ['approved','rejected']
+        || (signedIn() && resource.data.ownerId == request.auth.uid
+          && resource.data.status == 'approved'
+          && request.resource.data.status == 'reserved'
+          && request.resource.data.reservedForUid is string
+          && request.resource.data.reservedApplicationId is string
+          && getAfter(/databases/$(database)/documents/adoptionApplications/$(request.resource.data.reservedApplicationId)).data.status == 'accepted'
+          && getAfter(/databases/$(database)/documents/adoptionApplications/$(request.resource.data.reservedApplicationId)).data.listingId == id
+          && getAfter(/databases/$(database)/documents/adoptionApplications/$(request.resource.data.reservedApplicationId)).data.applicantId == request.resource.data.reservedForUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reservedApplicationId','reservedForUid','reservedAt']));
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid && resource.data.status == 'pending';
+      match /photos/{photoId} {
+        function parentListing() { return get(/databases/$(database)/documents/adoptionListings/$(id)).data; }
+        function parentListingAfter() { return getAfter(/databases/$(database)/documents/adoptionListings/$(id)).data; }
+        allow read: if (parentListing().status == 'approved') || (signedIn() && (parentListing().ownerId == request.auth.uid || can('application_review')));
+        allow create: if signedIn()
+          && request.auth.uid == parentListingAfter().ownerId
+          && parentListingAfter().status == 'pending'
+          && photoId in ['photo-1','photo-2','photo-3','photo-4']
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.contentType == 'image/jpeg'
+          && request.resource.data.dataUrl is string
+          && request.resource.data.dataUrl.size() <= 450000
+          && request.resource.data.dataUrl.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+          && request.resource.data.keys().hasOnly(['ownerUid','contentType','dataUrl','sortOrder','createdAt']);
+        allow update: if false;
+        allow delete: if signedIn() && (parentListing().ownerId == request.auth.uid && parentListing().status == 'pending' || can('application_review'));
+      }
     }
     match /adoptionApplications/{id} {
       allow read: if signedIn() && (resource.data.applicantId == request.auth.uid || resource.data.ownerId == request.auth.uid || can('application_review'));
-      allow write: if false;
+      allow create: if signedIn()
+        && request.resource.data.applicantId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ownerId != request.auth.uid
+        && get(/databases/$(database)/documents/adoptionListings/$(request.resource.data.listingId)).data.status == 'approved'
+        && get(/databases/$(database)/documents/adoptionListings/$(request.resource.data.listingId)).data.ownerId == request.resource.data.ownerId
+        && request.resource.data.message is string && request.resource.data.message.size() >= 5
+        && request.resource.data.keys().hasOnly(['listingId','ownerId','applicantId','petName','message','status','createdAt']);
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted','rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy'])
+        && (request.resource.data.status == 'rejected'
+          || (getAfter(/databases/$(database)/documents/adoptionListings/$(resource.data.listingId)).data.status == 'reserved'
+            && getAfter(/databases/$(database)/documents/adoptionListings/$(resource.data.listingId)).data.reservedApplicationId == id));
+      allow delete: if false;
     }
     match /hostingBoard/{id} {
       allow read: if resource.data.status == 'open' || (signedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.matchedHostUid == request.auth.uid || can('application_review')));
