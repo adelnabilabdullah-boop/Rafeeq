@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rafeeq-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "upload_source_maps": true,
+  "triggers": {
+    "crons": [
+      "0 2 * * *"
+    ]
+  },
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rafeeq-db",
+      "database_id": "5f09c784-69cf-446a-a0bd-590a5462a001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "rafeeq-files"
+    }
+  ],
+  "vars": {
+    "APP_NAME": "Rafeeq",
+    "APP_URL": "https://rafeeq-api.adelnabilabdullah.workers.dev",
+    "BETTER_AUTH_BASE_PATH": "/api/auth",
+    "ENABLE_EMAIL_PASSWORD": "true",
+    "ENABLE_GOOGLE_LOGIN": "false",
+    "ENABLE_APP_REGISTRATION": "true",
+    "RAFEEQ_ADMIN_EMAIL": "adelnabilabdullah@gmail.com"
+  }
+}
